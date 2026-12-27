@@ -1,0 +1,1017 @@
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+from scipy.interpolate import PchipInterpolator
+
+from adaptive_raid_predictor import (
+    AdaptiveRaidPredictor,
+    RaidSeasonData as PredictorSeasonData,
+    SegmentCurve,
+    SegmentMeta as PredictorSegmentMeta,
+    TierMeta as PredictorTierMeta,
+)
+from raid_data_pipeline import RaidSeasonData as PipelineSeasonData, load_master_dataset
+
+BUNDLE_VERSION = "2.0.0"
+KST = timezone(timedelta(hours=9))
+
+
+# =============================================================================
+# 1. SciPy PCHIP 다항식 계수 직렬화 유틸리티
+# =============================================================================
+def serialize_pchip_ppoly(pchip: PchipInterpolator) -> Dict[str, Any]:
+    """
+    SciPy PchipInterpolator의 구간 매듭(x)과 구간별 3차 계수([c3, c2, c1, c0]) 추출.
+    구간 i (x[i] <= t <= x[i+1], dx = t - x[i])에서:
+      P(t)  = ((c3*dx + c2)*dx + c1)*dx + c0
+      P'(t) = (3*c3*dx + 2*c2)*dx + c1
+    """
+    return {
+        "x": [float(v) for v in pchip.x],
+        "c": [[float(coef) for coef in row] for row in pchip.c.T],
+    }
+
+
+def export_score_rank_curve(scores: np.ndarray, ranks: np.ndarray) -> Dict[str, Any]:
+    """(score -> ln rank) 단조 감소 곡선을 JS 직독용 JSON 객체로 직렬화."""
+    df = (
+        pd.DataFrame({"score": scores, "rank": ranks})
+        .groupby("score", as_index=False)["rank"]
+        .max()
+        .sort_values("score", ascending=True)
+    )
+    s = df["score"].to_numpy(dtype=float)
+    r = np.minimum.accumulate(np.maximum(df["rank"].to_numpy(dtype=float), 1.0))
+    log_r = np.log(r)
+
+    if len(s) >= 2:
+        pchip = PchipInterpolator(s, log_r, extrapolate=False)
+        right_slope = min(float(pchip.derivative()(s[-1])), 0.0)
+        ppoly = serialize_pchip_ppoly(pchip)
+    else:
+        right_slope = 0.0
+        ppoly = {"x": [float(s[0])], "c": []}
+
+    return {
+        "min_score": float(s[0]),
+        "max_score": float(s[-1]),
+        "worst_rank": float(r[0]),
+        "best_rank": float(r[-1]),
+        "n_points": int(len(s)),
+        "right_slope": float(right_slope),
+        "x": ppoly["x"],
+        "c": ppoly["c"],
+    }
+
+
+# =============================================================================
+# 2. 모드별(TA / GA) 일차별 진행률 프로파일 학습 및 직렬화
+# =============================================================================
+def default_progress_knots(mode: str) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """과거 스냅샷이 부족할 때 사용하는 KR 기본 진행률 매듭값."""
+    hours = np.array([0.0, 6.0, 12.0, 24.0, 48.0, 72.0, 96.0, 120.0])
+    if mode == "GA":
+        mults = np.array([1.00, 1.11, 1.20, 1.36, 1.72, 2.25, 3.05, 4.20])
+        sigmas = np.array([0.00, 0.028, 0.048, 0.078, 0.130, 0.195, 0.270, 0.350])
+    else:
+        mults = np.array([1.00, 1.09, 1.16, 1.28, 1.55, 1.92, 2.42, 3.10])
+        sigmas = np.array([0.00, 0.025, 0.042, 0.068, 0.115, 0.165, 0.220, 0.285])
+    return hours, np.log(mults), sigmas
+
+
+def _default_banded_knots(mode: str) -> Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    h_def, m_def, s_def = default_progress_knots(mode)
+    if mode == "TA":
+        h = np.array([0.0, 1.0, 3.0, 6.0, 12.0, 24.0, 48.0, 72.0, 96.0], dtype=float)
+        m_top = np.array([0.0, 0.012, 0.038, 0.077, 0.120, 0.157, 0.361, 0.774, 1.143], dtype=float)
+        s_top = np.array([0.0, 0.041, 0.039, 0.044, 0.053, 0.046, 0.083, 0.109, 0.259], dtype=float)
+        m_plat = np.array([0.0, 0.008, 0.030, 0.061, 0.098, 0.117, 0.212, 0.313, 0.454], dtype=float)
+        s_plat = np.array([0.0, 0.025, 0.025, 0.025, 0.025, 0.028, 0.132, 0.058, 0.138], dtype=float)
+        return {"top": (h, m_top, s_top), "plat": (h, m_plat, s_plat)}
+    return {"top": (h_def, m_def, s_def), "plat": (h_def, m_def, s_def)}
+
+
+def _interp_full_kr_rank(kr_df: pd.DataFrame, score: float) -> Optional[float]:
+    df = kr_df.sort_values("rank", ascending=True)
+    ranks = df["rank"].to_numpy(dtype=float)
+    scores = df["score"].to_numpy(dtype=float)
+    if len(scores) < 2:
+        return None
+    if score >= scores[0]:
+        return float(ranks[0])
+    if score <= scores[-1]:
+        return float(ranks[-1])
+    return float(np.interp(score, scores[::-1], ranks[::-1]))
+
+
+def fit_and_export_progress_profile(
+    mode: str,
+    snapshots_df: pd.DataFrame,
+    finished_seasons: List[PipelineSeasonData],
+    min_distinct_hours: int = 3,
+) -> Dict[str, Any]:
+    """Banded (Top <=3k vs Plat 3k~20k) progress PCHIP profile with season-level aggregation."""
+    hours_grid = [1.0, 3.0, 6.0, 12.0, 24.0, 48.0, 72.0, 96.0, 120.0, 144.0]
+    defaults = _default_banded_knots(mode)
+
+    obs: List[Dict[str, Any]] = []
+    if not snapshots_df.empty:
+        mode_snaps = snapshots_df[snapshots_df["mode"] == mode]
+        season_map = {s.season_id: s for s in finished_seasons if s.mode == mode and s.kr_df is not None}
+        for r in mode_snaps.itertuples(index=False):
+            sid = int(r.season_id)
+            if sid not in season_map:
+                continue
+            lr = float(r.live_rank)
+            sc = float(r.score)
+            if lr < 100.0 or lr > 20000.0:
+                continue
+            fr = _interp_full_kr_rank(season_map[sid].kr_df, sc)
+            if fr is None or fr < 100.0:
+                continue
+            ratio = lr / fr
+            if 0.02 <= ratio <= 1.15:
+                obs.append(
+                    {
+                        "season_id": sid,
+                        "hours_left": float(r.hours_left),
+                        "live_rank": lr,
+                        "log_mult": float(np.log(fr / lr)),
+                    }
+                )
+
+    def fit_one_band(band_name: str, lo_r: float, hi_r: float) -> Dict[str, Any]:
+        h_knots: List[float] = []
+        m_knots: List[float] = []
+        s_knots: List[float] = []
+
+        for target_h in hours_grid:
+            eff_tol = min(1.5, max(0.45, target_h * 0.25))
+            by_season: Dict[int, List[float]] = {}
+            for o in obs:
+                if abs(o["hours_left"] - target_h) <= eff_tol and lo_r <= o["live_rank"] <= hi_r:
+                    by_season.setdefault(o["season_id"], []).append(o["log_mult"])
+            if not by_season:
+                continue
+            season_meds = [float(np.median(v)) for v in by_season.values()]
+            med_lm = max(0.0, float(np.median(season_meds)))
+            std_lm = float(np.std(season_meds, ddof=1)) if len(season_meds) >= 2 else 0.15
+            std_lm = max(std_lm, 0.025)
+            h_knots.append(target_h)
+            m_knots.append(med_lm)
+            s_knots.append(std_lm)
+
+        if len(h_knots) >= min_distinct_hours:
+            h_arr = np.asarray([0.0] + h_knots, dtype=float)
+            m_arr = np.maximum.accumulate(np.asarray([0.0] + m_knots, dtype=float))
+            s_arr = np.asarray([0.0] + s_knots, dtype=float)
+            src_tag = "fitted_from_snapshots"
+        else:
+            h_arr, m_arr, s_arr = defaults[band_name]
+            src_tag = "default_profile"
+
+        mu_p = PchipInterpolator(h_arr, m_arr, extrapolate=False)
+        sig_p = PchipInterpolator(h_arr, s_arr, extrapolate=False)
+        return {
+            "source": src_tag,
+            "max_hours": float(h_arr[-1]),
+            "mu_pchip": serialize_pchip_ppoly(mu_p),
+            "sigma_pchip": serialize_pchip_ppoly(sig_p),
+        }
+
+    top_band = fit_one_band("top", 100.0, 3000.0)
+    plat_band = fit_one_band("plat", 3001.0, 20000.0)
+
+    return {
+        "source": plat_band["source"],
+        "max_hours": plat_band["max_hours"],
+        "rank_slope": 0.0,
+        "mu_pchip": plat_band["mu_pchip"],
+        "sigma_pchip": plat_band["sigma_pchip"],
+        "bands": {
+            "top_max_rank": 3000,
+            "top": top_band,
+            "plat": plat_band,
+        },
+    }
+
+
+# =============================================================================
+# 3. 파이프라인 데이터 -> 예측기 어댑터 & 시즌 번들 컴파일
+# =============================================================================
+def to_predictor_season(s: PipelineSeasonData) -> PredictorSeasonData:
+    return PredictorSeasonData(
+        season_id=s.season_id,
+        mode=s.mode,
+        boss_name=s.boss_name,
+        armor_signature=s.armor_signature,
+        terrain=s.terrain,
+        tier_meta={
+            k: PredictorTierMeta(v.floor_score, v.score_per_sec, v.max_score)
+            for k, v in s.tier_meta.items()
+        },
+        segment_meta={
+            k: PredictorSegmentMeta(v.segment_key, dict(v.tier_counts), v.floor_score)
+            for k, v in s.segment_meta.items()
+        },
+        jp_df=s.jp_df,
+        kr_df=s.kr_df,
+    )
+
+
+def load_raw_season_docs(seasons_dir: Path) -> Dict[str, Dict[str, Any]]:
+    raw_map: Dict[str, Dict[str, Any]] = {}
+    for fpath in sorted(seasons_dir.glob("*.json")):
+        doc = json.loads(fpath.read_text(encoding="utf-8"))
+        raw_map[doc["raid_key"]] = doc
+    return raw_map
+
+
+
+# =============================================================================
+# 3. D2-Fine (72구간 · bw=0.22 · 1시간 보간 · 세그먼트 분리 CDF) 빌더
+# =============================================================================
+HARD_TO_SEGMENT: Dict[str, str] = {
+    "LU": "Lunatic",
+    "TM": "Torment",
+    "INS": "Insane",
+    "EX": "Extreme",
+    "HC": "Hardcore",
+    "VH": "VeryHard",
+    "H": "Hard",
+    "N": "Normal",
+}
+
+DEFAULT_SEG_SPS: Dict[str, float] = {
+    "Lunatic": 2880.0,
+    "Torment": 1440.0,
+    "Insane": 960.0,
+    "Extreme": 720.0,
+    "Hardcore": 480.0,
+    "VeryHard": 240.0,
+    "Hard": 120.0,
+    "Normal": 60.0,
+}
+
+D2_FINE_LOG_RANKS = np.linspace(np.log(10.0), np.log(12000.0), 72)
+D2_FINE_HOURS = np.array(
+    [0.0, 0.5, 1.0, 2.0, 4.0, 6.0, 9.0, 12.0, 18.0, 24.0, 30.0, 36.0, 48.0, 60.0, 72.0, 84.0, 96.0, 120.0, 144.0],
+    dtype=float,
+)
+D2_FINE_BW = 0.22
+
+
+def _pava_nondecreasing(values: np.ndarray, weights: Optional[np.ndarray] = None) -> np.ndarray:
+    """가중 단조 비감소 회귀 (Pool Adjacent Violators Algorithm)."""
+    n = len(values)
+    if n <= 1:
+        return values.copy()
+    w = np.ones(n, dtype=float) if weights is None else np.asarray(weights, dtype=float)
+    blocks: List[List[float]] = []  # [start, end, w_sum, weighted_mean]
+    for i in range(n):
+        wi = max(float(w[i]), 1e-9)
+        blocks.append([i, i, wi, float(values[i])])
+        while len(blocks) >= 2 and blocks[-2][3] > blocks[-1][3]:
+            b2 = blocks.pop()
+            b1 = blocks.pop()
+            w_tot = b1[2] + b2[2]
+            avg = (b1[2] * b1[3] + b2[2] * b2[3]) / w_tot
+            blocks.append([b1[0], b2[1], w_tot, avg])
+    out = np.empty(n, dtype=float)
+    for st, ed, _, avg in blocks:
+        out[int(st) : int(ed) + 1] = avg
+    return out
+
+
+def _estimate_kr_end_ms(raw_doc: Dict[str, Any]) -> Optional[float]:
+    snaps = raw_doc.get("kr_progress_snapshots") or []
+    cands = []
+    for s in snaps:
+        cap = s.get("captured_at")
+        hl = s.get("hours_left")
+        if cap is None or hl is None:
+            continue
+        try:
+            ts_ms = datetime.fromisoformat(str(cap)).timestamp() * 1000.0
+            cands.append(ts_ms + float(hl) * 3600_000.0)
+        except Exception:
+            continue
+    if cands:
+        return float(np.median(cands))
+    sched = raw_doc.get("schedule") or {}
+    kr_end = sched.get("kr_end")
+    if kr_end:
+        try:
+            return datetime.fromisoformat(f"{str(kr_end)[:10]}T03:59:59+09:00").timestamp() * 1000.0
+        except Exception:
+            return None
+    return None
+
+
+def _build_seg_cdf_from_view(
+    view: List[Dict[str, Any]],
+    season: Optional[PipelineSeasonData] = None,
+) -> Dict[str, Any]:
+    """10초 분포 view를 세그먼트별 상단 누적 등수(upper-edge) CDF로 변환."""
+    agg: Dict[Tuple[str, float], int] = {}
+    for item in view or []:
+        if not isinstance(item, dict):
+            continue
+        sc = float(item.get("score") or 0.0)
+        num = int(item.get("number") or 0)
+        if sc <= 0.0 or num <= 0:
+            continue
+        hard = str(item.get("hard") or "").strip()
+        seg = HARD_TO_SEGMENT.get(hard, hard)
+        if not seg:
+            continue
+        key = (seg, sc)
+        agg[key] = agg.get(key, 0) + num
+
+    if not agg:
+        return {"total_count": 0, "segments": {}}
+
+    # 전체 점수를 내림차순 정렬해 누적 등수 계산 (점수 높을수록 1위 방향)
+    sorted_items = sorted(agg.items(), key=lambda kv: kv[0][1], reverse=True)
+    seg_rows: Dict[str, Dict[str, Any]] = {}
+    cum = 0
+    for (seg, sc), num in sorted_items:
+        if seg not in seg_rows:
+            seg_rows[seg] = {"base_rank": cum, "pairs_desc": []}
+        cum += num
+        seg_rows[seg]["pairs_desc"].append((sc, cum))
+
+    out_segs: Dict[str, Any] = {}
+    for seg, info in seg_rows.items():
+        base_r = int(info["base_rank"])
+        pairs_desc = info["pairs_desc"]  # [(score_hi, rank_lo), ..., (score_lo, rank_hi)]
+        seg_count = int(pairs_desc[-1][1] - base_r)
+        if seg_count <= 0:
+            continue
+
+        # 최상단 10초 버킷 상한점 추가 (버킷 내부 최상위권 평탄화 방지)
+        sps = DEFAULT_SEG_SPS.get(seg, 1440.0)
+        max_cap = float("inf")
+        if season is not None and seg in season.segment_meta:
+            sm = season.segment_meta[seg]
+            max_cap = float(sm.max_score)
+            sps_calc = sum(
+                cnt * season.tier_meta[t].score_per_sec
+                for t, cnt in sm.tier_counts.items()
+                if t in season.tier_meta
+            )
+            if sps_calc > 0:
+                sps = float(sps_calc)
+
+        top_sc = float(pairs_desc[0][0])
+        top_edge = min(max_cap, top_sc + 10.0 * sps)
+        if top_edge > top_sc + 1.0 and pairs_desc[0][1] > base_r + 1:
+            pairs_desc = [(top_edge, base_r + 1)] + pairs_desc
+
+        # 점수 오름차순(등수 내림차순)으로 정렬해 JS 이분탐색 최적화
+        pairs_asc = list(reversed(pairs_desc))
+        out_segs[seg] = {
+            "base_rank": base_r,
+            "count": seg_count,
+            "scores": [round(float(p[0]), 1) for p in pairs_asc],
+            "ranks": [int(p[1]) for p in pairs_asc],
+        }
+
+    return {"total_count": int(cum), "segments": out_segs}
+
+
+def _load_fine_curve_segments(arona_dir: Path, season_id: int) -> Dict[str, Tuple[np.ndarray, np.ndarray]]:
+    """arona_data/TA/srv_7/S0{sid}/fine_curve.json이 있으면 세그먼트별 (score_asc, rank_desc) 반환."""
+    fc_path = arona_dir / "TA" / "srv_7" / f"S0{season_id}" / "fine_curve.json"
+    if not fc_path.is_file():
+        return {}
+    try:
+        doc = json.loads(fc_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    by_seg: Dict[str, Dict[float, List[int]]] = {}
+    for pt in doc.get("points") or []:
+        if not isinstance(pt, dict):
+            continue
+        rk = pt.get("rank")
+        sc = pt.get("score")
+        if rk is None or sc is None or int(rk) <= 0 or float(sc) <= 0:
+            continue
+        hard = str(pt.get("hard") or "").strip()
+        seg = HARD_TO_SEGMENT.get(hard, hard)
+        if not seg:
+            continue
+        by_seg.setdefault(seg, {}).setdefault(float(sc), []).append(int(rk))
+
+    out: Dict[str, Tuple[np.ndarray, np.ndarray]] = {}
+    for seg, sc_map in by_seg.items():
+        if len(sc_map) < 4:
+            continue
+        sc_asc = np.array(sorted(sc_map.keys()), dtype=float)
+        rk_desc = np.array([float(np.median(sc_map[s])) for s in sc_asc], dtype=float)
+        # 점수 오름차순에서 등수는 비증가여야 함 (-rk_desc에 PAVA 적용)
+        rk_desc = -_pava_nondecreasing(-rk_desc)
+        out[seg] = (sc_asc, rk_desc)
+    return out
+
+
+def _eval_seg_final_rank(
+    seg: str,
+    score: float,
+    fine_segs: Dict[str, Tuple[np.ndarray, np.ndarray]],
+    final_cdf: Dict[str, Any],
+) -> Optional[float]:
+    """정밀 곡선(fine_curve) 우선 + 최종 10초 분포 폴백으로 최종 등수 조회."""
+    if seg in fine_segs:
+        sc_asc, rk_desc = fine_segs[seg]
+        if sc_asc[0] <= score <= sc_asc[-1]:
+            return float(np.interp(score, sc_asc, rk_desc))
+    seg_d = (final_cdf.get("segments") or {}).get(seg)
+    if seg_d and len(seg_d["scores"]) >= 2:
+        sc_arr = np.asarray(seg_d["scores"], dtype=float)
+        rk_arr = np.asarray(seg_d["ranks"], dtype=float)
+        return float(np.interp(score, sc_arr, rk_arr))
+    if seg in fine_segs:
+        sc_asc, rk_desc = fine_segs[seg]
+        return float(np.interp(score, sc_asc, rk_desc))
+    return None
+
+
+def _eval_score_at_live_rank(live_cdf: Dict[str, Any], live_rank: float) -> Optional[Tuple[str, float]]:
+    """live_cdf에서 live_rank에 해당하는 (segment, score) 역산."""
+    segs = live_cdf.get("segments") or {}
+    for seg, d in segs.items():
+        base_r = float(d["base_rank"])
+        cnt = float(d["count"])
+        if base_r < live_rank <= base_r + cnt:
+            # ranks는 내림차순, scores는 오름차순 -> 뒤집으면 ranks 오름차순
+            rk_asc = np.asarray(d["ranks"][::-1], dtype=float)
+            sc_desc = np.asarray(d["scores"][::-1], dtype=float)
+            if len(rk_asc) < 2:
+                return seg, float(sc_desc[0])
+            sc_val = float(np.interp(live_rank, rk_asc, sc_desc))
+            return seg, sc_val
+    return None
+
+
+def _load_ta_season_dist_series(
+    arona_dir: Path,
+    season: PipelineSeasonData,
+    raw_doc: Dict[str, Any],
+) -> Optional[Dict[str, Any]]:
+    sd_path = arona_dir / "TA" / "srv_7" / f"S0{season.season_id}" / "score_distribute.json"
+    if not sd_path.is_file():
+        return None
+    end_ms = _estimate_kr_end_ms(raw_doc)
+    if end_ms is None:
+        return None
+    try:
+        sd = json.loads(sd_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    rtimes = sd.get("recordTime") or []
+    views = sd.get("scoreDistributeViews") or []
+    n = min(len(rtimes), len(views))
+    if n < 2:
+        return None
+
+    final_cdf = _build_seg_cdf_from_view(views[0], season=season)
+    fine_segs = _load_fine_curve_segments(arona_dir, season.season_id)
+
+    snaps: List[Tuple[float, Dict[str, Any]]] = []
+    for i in range(n):
+        h_left = (end_ms - float(rtimes[i])) / 3600_000.0
+        if h_left < -0.25 or h_left > 165.0:
+            continue
+        cdf = _build_seg_cdf_from_view(views[i], season=season)
+        if cdf["total_count"] >= 50:
+            snaps.append((max(0.0, h_left), cdf))
+
+    if not snaps:
+        return None
+    snaps.sort(key=lambda x: x[0])
+    return {
+        "season_id": season.season_id,
+        "final_cdf": final_cdf,
+        "fine_segs": fine_segs,
+        "has_fine": len(fine_segs) > 0,
+        "snaps": snaps,  # [(hours_left_asc, cdf), ...]
+    }
+
+
+def build_d2_fine_growth_table(
+    target: PipelineSeasonData,
+    past_ta_seasons: List[PipelineSeasonData],
+    raw_docs: Dict[str, Dict[str, Any]],
+    arona_dir: Path,
+    dist_cache: Dict[int, Optional[Dict[str, Any]]],
+) -> Optional[Dict[str, Any]]:
+    """
+    타겟 이전 TA 시즌(season_id < target.season_id)만으로 72구간 · bw=0.22 · 1시간 선형 보간
+    Causal 성장률 테이블 생성 (미래 누수 0).
+    """
+    if target.mode != "TA":
+        return None
+
+    loaded: List[Dict[str, Any]] = []
+    for s in past_ta_seasons:
+        if s.season_id not in dist_cache:
+            dist_cache[s.season_id] = _load_ta_season_dist_series(arona_dir, s, raw_docs[s.raid_key])
+        entry = dist_cache[s.season_id]
+        if entry is not None:
+            loaded.append(entry)
+
+    if not loaded:
+        return None
+
+    ranks_grid = np.exp(D2_FINE_LOG_RANKS)
+    n_h = len(D2_FINE_HOURS)
+    n_g = len(D2_FINE_LOG_RANKS)
+
+    # 사전 계산: (season, snap_idx) -> 72개 그리드의 raw log_growth 배열 (NaN 허용)
+    season_snap_growth: List[Tuple[int, List[Tuple[float, np.ndarray]]]] = []
+    for entry in loaded:
+        sid = entry["season_id"]
+        final_cdf = entry["final_cdf"]
+        fine_segs = entry["fine_segs"]
+        per_snap: List[Tuple[float, np.ndarray]] = []
+        for h_left, cdf in entry["snaps"]:
+            arr = np.full(n_g, np.nan, dtype=float)
+            max_cov = float(cdf["total_count"]) * 0.98
+            for g_idx, r_g in enumerate(ranks_grid):
+                if r_g > max_cov:
+                    break
+                res = _eval_score_at_live_rank(cdf, float(r_g))
+                if res is None:
+                    continue
+                seg, sc_val = res
+                r_fin = _eval_seg_final_rank(seg, sc_val, fine_segs, final_cdf)
+                if r_fin is None or r_fin <= 0.0:
+                    continue
+                arr[g_idx] = float(np.log(max(r_fin, float(r_g)) / float(r_g)))
+            if np.any(np.isfinite(arr)):
+                per_snap.append((h_left, arr))
+        if per_snap:
+            season_snap_growth.append((sid, per_snap))
+
+    if not season_snap_growth:
+        return None
+
+    # Gaussian 커널 가중 행렬 (72 x 72, bw=0.22)
+    diff_x = D2_FINE_LOG_RANKS[:, None] - D2_FINE_LOG_RANKS[None, :]
+    K_mat = np.exp(-0.5 * (diff_x / D2_FINE_BW) ** 2)
+
+    mean_grid = np.zeros((n_h, n_g), dtype=float)
+    sigma_grid = np.full((n_h, n_g), 0.025, dtype=float)
+
+    for hi, h_target in enumerate(D2_FINE_HOURS):
+        if h_target <= 1e-6:
+            mean_grid[hi, :] = 0.0
+            sigma_grid[hi, :] = 0.025
+            continue
+
+        # 1) 각 과거 시즌별로 h_target 시점 1시간 단위 인접 2시점 선형 보간 (±3.5h 이내)
+        season_smoothed: List[np.ndarray] = []
+        for _, per_snap in season_snap_growth:
+            hs = np.array([x[0] for x in per_snap], dtype=float)
+            pos = int(np.searchsorted(hs, h_target))
+            interp_arr = np.full(n_g, np.nan, dtype=float)
+            lo_idx = pos - 1 if pos > 0 else None
+            hi_idx = pos if pos < len(hs) else None
+
+            lo_ok = lo_idx is not None and abs(h_target - hs[lo_idx]) <= 3.5
+            hi_ok = hi_idx is not None and abs(hs[hi_idx] - h_target) <= 3.5
+
+            if lo_ok and hi_ok:
+                h0, a0 = per_snap[lo_idx]
+                h1, a1 = per_snap[hi_idx]
+                w = (h_target - h0) / max(h1 - h0, 1e-6)
+                both = np.isfinite(a0) & np.isfinite(a1)
+                only0 = np.isfinite(a0) & ~np.isfinite(a1)
+                only1 = ~np.isfinite(a0) & np.isfinite(a1)
+                interp_arr[both] = (1.0 - w) * a0[both] + w * a1[both]
+                interp_arr[only0] = a0[only0]
+                interp_arr[only1] = a1[only1]
+            elif lo_ok:
+                interp_arr = per_snap[lo_idx][1].copy()
+            elif hi_ok:
+                interp_arr = per_snap[hi_idx][1].copy()
+            else:
+                continue
+
+            # 시즌 내 커널 스무딩 (bw=0.22)
+            valid = np.isfinite(interp_arr)
+            if not np.any(valid):
+                continue
+            sm = np.full(n_g, np.nan, dtype=float)
+            for g in range(n_g):
+                ws = K_mat[g, valid]
+                w_sum = float(np.sum(ws))
+                if w_sum >= 0.15:
+                    sm[g] = float(np.sum(ws * interp_arr[valid]) / w_sum)
+            season_smoothed.append(sm)
+
+        # 2) 시즌 간 순수 평균 & 분산 + (1 + 1/n) 예측 분산 보정
+        raw_mean = np.full(n_g, np.nan, dtype=float)
+        raw_sig = np.full(n_g, np.nan, dtype=float)
+        fallback_sig = max(0.06, 0.15 * min(1.0, h_target / 48.0))
+        if season_smoothed:
+            mat = np.vstack(season_smoothed)  # (n_s, 72)
+            for g in range(n_g):
+                col = mat[:, g]
+                vals = col[np.isfinite(col)]
+                n_s = len(vals)
+                if n_s == 0:
+                    continue
+                raw_mean[g] = float(np.mean(vals))
+                if n_s >= 2:
+                    var_b = float(np.var(vals, ddof=1)) * (1.0 + 1.0 / n_s)
+                    raw_sig[g] = float(np.sqrt(var_b + 0.025 ** 2))
+                else:
+                    raw_sig[g] = float(np.sqrt(fallback_sig ** 2 + 0.025 ** 2))
+
+        # 누락 tail 보간 (극초반 12k 미도달 구간 등)
+        fin_m = np.isfinite(raw_mean)
+        if np.any(fin_m):
+            idx_all = np.arange(n_g)
+            raw_mean = np.interp(idx_all, idx_all[fin_m], raw_mean[fin_m])
+            raw_sig = np.interp(idx_all, idx_all[fin_m], raw_sig[fin_m])
+        else:
+            # 이전 시간대 값 유지
+            if hi > 0:
+                raw_mean = mean_grid[hi - 1, :].copy()
+                raw_sig = np.maximum(sigma_grid[hi - 1, :], fallback_sig)
+            else:
+                raw_mean = np.zeros(n_g, dtype=float)
+                raw_sig = np.full(n_g, fallback_sig, dtype=float)
+
+        # 3) PAVA 단조 회귀: projected log_final = log_rank + mean_growth가 비감소하도록 보정
+        proj_log = _pava_nondecreasing(D2_FINE_LOG_RANKS + raw_mean)
+        mean_grid[hi, :] = np.maximum(0.0, proj_log - D2_FINE_LOG_RANKS)
+        sigma_grid[hi, :] = np.clip(raw_sig, 0.025, 0.85)
+
+    return {
+        "version": "d2_fine_v2",
+        "bw": D2_FINE_BW,
+        "train_seasons": [int(e["season_id"]) for e in loaded],
+        "fine_truth_seasons": [int(e["season_id"]) for e in loaded if e["has_fine"]],
+        "hours": [round(float(h), 2) for h in D2_FINE_HOURS],
+        "log_ranks": [round(float(x), 4) for x in D2_FINE_LOG_RANKS],
+        "mean_growth": [[round(float(v), 4) for v in row] for row in mean_grid],
+        "sigma_growth": [[round(float(v), 4) for v in row] for row in sigma_grid],
+    }
+
+
+def _match_live_cdf_for_hour(
+    target_dist: Optional[Dict[str, Any]],
+    hours_left: float,
+    max_diff_h: float = 2.5,
+) -> Optional[Dict[str, Any]]:
+    if not target_dist:
+        return None
+    snaps = target_dist.get("snaps") or []
+    if not snaps:
+        return None
+    best_h, best_cdf = min(snaps, key=lambda x: abs(x[0] - hours_left))
+    if abs(best_h - hours_left) > max_diff_h:
+        return None
+    return {
+        "hours_left": round(float(best_h), 2),
+        "total_count": int(best_cdf["total_count"]),
+        "segments": best_cdf["segments"],
+    }
+
+
+def compile_single_bundle(
+    target: PipelineSeasonData,
+    raw_doc: Dict[str, Any],
+    all_seasons: List[PipelineSeasonData],
+    snapshots_df: pd.DataFrame,
+    raw_docs: Optional[Dict[str, Dict[str, Any]]] = None,
+    arona_dir: Optional[Path] = None,
+    dist_cache: Optional[Dict[int, Optional[Dict[str, Any]]]] = None,
+    plat_rank: int = 12000,
+    recent_k: int = 5,
+    same_boss_k: int = 2,
+) -> Dict[str, Any]:
+    # 미래 누수 방지: 타겟보다 이전(season_id < target.season_id) 마감 시즌만 학습 풀로 사용
+    past_same_mode = [
+        s for s in all_seasons
+        if s.mode == target.mode and s.season_id < target.season_id and s.kr_df is not None
+    ]
+
+    if past_same_mode:
+        pred_history = [to_predictor_season(s) for s in past_same_mode]
+        pred_target = to_predictor_season(target)
+        model = AdaptiveRaidPredictor(recent_k=recent_k, same_boss_k=same_boss_k).fit_for_target(
+            pred_history, pred_target
+        )
+        same_boss_hits = sum(1 for x in model.selected_info if x.pool_role in ("SAME_BOSS_2", "BOTH"))
+        selected_seasons = [
+            {
+                "season_id": x.season_id,
+                "boss_name": x.boss_name,
+                "armor_signature": x.armor_signature,
+                "terrain": x.terrain,
+                "pool_role": x.pool_role,
+                "w_macro": x.w_macro,
+                "w_dt": x.w_dt,
+                "era_alpha": x.era_alpha,
+                "era_beta": x.era_beta,
+            }
+            for x in model.selected_info
+        ]
+        model_block = {
+            "fit_status": "fitted",
+            "alpha": float(model.alpha),
+            "beta": float(model.beta),
+            "delta_t_by_tier": {k: float(v) for k, v in model.delta_t_by_tier.items()},
+            "meta_delta_t_by_tier": {k: float(v) for k, v in model.meta_delta_t_by_tier.items()},
+            "default_delta_t": float(model.default_delta_t),
+            # 동일 보스 매칭이 있으면 사전 dt 표준편차를 좁혀 초반 노이즈 억제
+            "prior_scales": [0.18 if target.mode == "TA" else 0.20, 0.06, 3.8 if same_boss_hits > 0 else 6.0],
+            "shape_noise": 0.035 if target.mode == "TA" else 0.040,
+            "same_boss_matched_count": same_boss_hits,
+            "calibration_params": {
+                "method": "hierarchical_eb_v2",
+                "sigma_prior": 0.14 if target.mode == "TA" else 0.16,
+                "tau_seg": 0.12 if target.mode == "TA" else 0.14,
+                "unobs_shrink": 0.30,
+                "min_live_rank": 500,
+                "max_live_rank": 20000,
+                "min_jp_points_for_global": 5,
+                "seam_imp_margin": 1.08,
+            },
+            "selected_seasons": selected_seasons,
+        }
+    else:
+        # 최초 시즌 등 학습 이력이 아직 0개일 때의 안전한 기본값 폴백
+        model_block = {
+            "fit_status": "fallback_default",
+            "alpha": 0.52,
+            "beta": 0.91,
+            "delta_t_by_tier": {t: 5.0 for t in target.tier_meta},
+            "meta_delta_t_by_tier": {t: 5.0 for t in target.tier_meta},
+            "default_delta_t": 5.0,
+            "prior_scales": [0.22, 0.08, 7.0],
+            "shape_noise": 0.045,
+            "same_boss_matched_count": 0,
+            "calibration_params": {
+                "method": "hierarchical_eb_v2",
+                "sigma_prior": 0.14 if target.mode == "TA" else 0.16,
+                "tau_seg": 0.12 if target.mode == "TA" else 0.14,
+                "unobs_shrink": 0.30,
+                "min_live_rank": 500,
+                "max_live_rank": 20000,
+                "min_jp_points_for_global": 5,
+                "seam_imp_margin": 1.08,
+            },
+            "selected_seasons": [],
+        }
+
+    # 진행률 프로파일도 타겟 이전 마감 시즌 스냅샷만으로 학습
+    past_snaps = snapshots_df[snapshots_df["season_id"] < target.season_id] if not snapshots_df.empty else snapshots_df
+    progress_block = fit_and_export_progress_profile(target.mode, past_snaps, past_same_mode)
+
+    # 타겟 시즌 JP 세그먼트 곡선 직렬화
+    jp_curves = {
+        str(seg): export_score_rank_curve(grp["score"].to_numpy(), grp["rank"].to_numpy())
+        for seg, grp in target.jp_df.groupby("segment")
+    }
+
+    # 대결전 개별 속성 JP 곡선 직렬화 (존재 시)
+    jp_sub_curves: Dict[str, Dict[str, Any]] = {}
+    if target.jp_sub_dfs:
+        for armor, df in target.jp_sub_dfs.items():
+            jp_sub_curves[armor] = {}
+            for tier, grp in df.groupby("tier"):
+                jp_sub_curves[armor][str(tier)] = export_score_rank_curve(
+                    grp["score"].to_numpy(), grp["rank"].to_numpy()
+                )
+
+    # D2-Fine 성장률 테이블(과거 시즌 Causal 학습) & 타겟 시즌 스냅샷별 세그먼트 분리 live_cdf 준비
+    d2_growth_table = None
+    target_dist = None
+    if target.mode == "TA" and arona_dir is not None and raw_docs is not None:
+        cache_ref = dist_cache if dist_cache is not None else {}
+        d2_growth_table = build_d2_fine_growth_table(
+            target=target,
+            past_ta_seasons=past_same_mode,
+            raw_docs=raw_docs,
+            arona_dir=arona_dir,
+            dist_cache=cache_ref,
+        )
+        if target.season_id not in cache_ref:
+            cache_ref[target.season_id] = _load_ta_season_dist_series(arona_dir, target, raw_doc)
+        target_dist = cache_ref[target.season_id]
+
+    # 최신 실시간 스냅샷 추출 (hours_left가 가장 작은 스냅샷을 기본 앵커로 프리로드)
+    raw_snaps = raw_doc.get("kr_progress_snapshots") or []
+    latest_snapshot = None
+    if raw_snaps:
+        best_snap = min(raw_snaps, key=lambda s: float(s["hours_left"]))
+        best_h = float(best_snap["hours_left"])
+        latest_snapshot = {
+            "captured_at": best_snap["captured_at"],
+            "hours_left": best_h,
+            "source": best_snap.get("source", "manual"),
+            "anchors": [
+                {
+                    "segment": pt["segment"],
+                    "score": float(pt["score"]),
+                    "live_rank": int(pt["live_rank"]),
+                    "anchor_noise": 0.02,
+                }
+                for pt in best_snap["points"]
+            ],
+            "live_cdf": _match_live_cdf_for_hour(target_dist, best_h),
+        }
+
+    all_snapshots = []
+    for s in sorted(raw_snaps, key=lambda x: float(x["hours_left"]), reverse=True):
+        s_h = float(s["hours_left"])
+        all_snapshots.append(
+            {
+                "captured_at": s["captured_at"],
+                "hours_left": s_h,
+                "source": s.get("source", "manual"),
+                "anchors": [
+                    {
+                        "segment": pt["segment"],
+                        "score": float(pt["score"]),
+                        "live_rank": int(pt["live_rank"]),
+                        "anchor_noise": 0.02,
+                    }
+                    for pt in s.get("points", [])
+                ],
+                "live_cdf": _match_live_cdf_for_hour(target_dist, s_h),
+            }
+        )
+
+    return {
+        "bundle_version": BUNDLE_VERSION,
+        "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
+        "raid": {
+            "raid_key": target.raid_key,
+            "mode": target.mode,
+            "season_id": target.season_id,
+            "boss_name": target.boss_name,
+            "armor_signature": target.armor_signature,
+            "armor_config": raw_doc["armor_config"],
+            "terrain": target.terrain,
+            "kr_status": target.kr_status,
+            "schedule": raw_doc.get("schedule", {}),
+            "plat_rank": plat_rank,
+        },
+        "tier_meta": {
+            t: {
+                "floor_score": m.floor_score,
+                "score_per_sec": m.score_per_sec,
+                "max_score": m.max_score,
+            }
+            for t, m in target.tier_meta.items()
+        },
+        "segments": {
+            k: {
+                "tier_counts": dict(m.tier_counts),
+                "floor_score": m.floor_score,
+                "max_score": m.max_score,
+            }
+            for k, m in target.segment_meta.items()
+        },
+        "ordered_segments": target.ordered_segments,
+        "model": model_block,
+        "progress_profile": progress_block,
+        "d2_growth_table": d2_growth_table,
+        "jp_curves": jp_curves,
+        "jp_sub_curves": jp_sub_curves,
+        "latest_snapshot": latest_snapshot,
+        "snapshots": all_snapshots,
+    }
+
+
+def build_web_bundles(
+    data_dir: Path,
+    out_dir: Path,
+    schemas_dir: Optional[Path] = None,
+    arona_dir: Optional[Path] = None,
+    target_keys: Optional[List[str]] = None,
+    include_finished: bool = False,
+    plat_rank: int = 12000,
+) -> None:
+    bosses_path = data_dir / "bosses.json"
+    seasons_dir = data_dir / "seasons"
+
+    seasons, snapshots_df, issues = load_master_dataset(
+        bosses_path=bosses_path,
+        seasons_dir=seasons_dir,
+        schemas_dir=schemas_dir,
+        strict=True,
+        include_legacy=False,
+    )
+    raw_docs = load_raw_season_docs(seasons_dir)
+
+    if target_keys:
+        key_set = set(target_keys)
+        targets = [s for s in seasons if s.raid_key in key_set]
+    elif include_finished:
+        targets = list(seasons)
+    else:
+        targets = [s for s in seasons if s.kr_status in ("live", "upcoming")]
+        if not targets and seasons:
+            # live/upcoming이 없을 때는 가장 최신 시즌 1개를 기본 빌드
+            targets = [seasons[-1]]
+
+    raids_out = out_dir / "raids"
+    raids_out.mkdir(parents=True, exist_ok=True)
+    if not target_keys:
+        for stale in raids_out.glob("*.json"):
+            stale.unlink()
+
+    resolved_arona = arona_dir if arona_dir is not None else (data_dir.parent / "arona_data")
+    dist_cache: Dict[int, Optional[Dict[str, Any]]] = {}
+    index_items = []
+    for t in targets:
+        bundle = compile_single_bundle(
+            target=t,
+            raw_doc=raw_docs[t.raid_key],
+            all_seasons=seasons,
+            snapshots_df=snapshots_df,
+            raw_docs=raw_docs,
+            arona_dir=resolved_arona,
+            dist_cache=dist_cache,
+            plat_rank=plat_rank,
+        )
+        rel_path = f"raids/{t.raid_key}.json"
+        (out_dir / rel_path).write_text(
+            json.dumps(bundle, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        index_items.append(
+            {
+                "raid_key": t.raid_key,
+                "mode": t.mode,
+                "season_id": t.season_id,
+                "boss_name": t.boss_name,
+                "armor_signature": t.armor_signature,
+                "terrain": t.terrain,
+                "kr_status": t.kr_status,
+                "bundle_path": rel_path,
+                "has_live_snapshot": bundle["latest_snapshot"] is not None,
+            }
+        )
+        d2_info = bundle.get("d2_growth_table")
+        cdf_cnt = sum(1 for s in bundle.get("snapshots", []) if s.get("live_cdf"))
+        d2_str = (
+            f"D2-Fine(학습{len(d2_info['train_seasons'])}시즌/정밀{len(d2_info['fine_truth_seasons'])}, CDF {cdf_cnt}스냅)"
+            if d2_info
+            else f"ModelA전용(CDF {cdf_cnt}스냅)"
+        )
+        print(
+            f"[컴파일 완료] {t.raid_key} ({t.boss_name} / {t.armor_signature}) "
+            f"-> alpha={bundle['model']['alpha']:.3f}, beta={bundle['model']['beta']:.3f}, {d2_str}"
+        )
+
+    index_doc = {
+        "bundle_version": BUNDLE_VERSION,
+        "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
+        "raids": sorted(index_items, key=lambda x: (x["kr_status"] != "live", x["mode"], -x["season_id"])),
+    }
+    (out_dir / "bundle_index.json").write_text(
+        json.dumps(index_doc, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"\n[인덱스 저장] {out_dir / 'bundle_index.json'} (총 {len(index_items)}개 번들, 경고 {len(issues)}건)")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="마스터 JSON -> 정적 웹용 예측 모델 번들 빌더")
+    parser.add_argument("--data-dir", type=Path, default=Path("data"), help="마스터 데이터 폴더 (기본: ./data)")
+    parser.add_argument("--out-dir", type=Path, default=Path("web_data"), help="웹 번들 출력 폴더 (기본: ./web_data)")
+    parser.add_argument("--schemas-dir", type=Path, default=None, help="JSON 스키마 폴더 (선택)")
+    parser.add_argument("--arona-dir", type=Path, default=Path("arona_data"), help="arona.icu 수집 데이터 폴더 (기본: ./arona_data)")
+    parser.add_argument("--raid-key", nargs="*", default=None, help="특정 raid_key만 컴파일 (예: TA_074 GA_021)")
+    parser.add_argument("--all", action="store_true", help="마감된 과거 시즌 포함 전체 번들 생성")
+    parser.add_argument("--plat-rank", type=int, default=12000, help="기본 플래티넘 컷 등수 (기본: 12000)")
+    args = parser.parse_args()
+
+    build_web_bundles(
+        data_dir=args.data_dir,
+        out_dir=args.out_dir,
+        schemas_dir=args.schemas_dir,
+        arona_dir=args.arona_dir,
+        target_keys=args.raid_key,
+        include_finished=args.all,
+        plat_rank=args.plat_rank,
+    )
+
+
+if __name__ == "__main__":
+    main()

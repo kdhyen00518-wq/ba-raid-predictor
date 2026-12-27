@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ba-raid-predictor.local/schemas/season.schema.json",
+  "title": "Blue Archive Raid Season Data (TA & GA Unified)",
+  "type": "object",
+  "required": [
+    "schema_version", "raid_key", "season_id", "mode", "boss_id",
+    "terrain", "armor_signature", "armor_config", "schedule",
+    "segments", "rankings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "tierName": {
+      "type": "string",
+      "enum": ["Lunatic", "Torment", "Insane", "Extreme", "Hardcore", "VeryHard", "Hard", "Normal"]
+    },
+    "armorName": {
+      "type": "string",
+      "enum": ["경장갑", "중장갑", "특수장갑", "탄력장갑"]
+    },
+    "rankPoint": {
+      "type": "object",
+      "required": ["segment", "score", "rank"],
+      "additionalProperties": false,
+      "properties": {
+        "segment": { "type": "string", "minLength": 1 },
+        "score": { "type": "number", "minimum": 0 },
+        "rank": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "subRankPoint": {
+      "type": "object",
+      "required": ["tier", "score", "rank"],
+      "additionalProperties": false,
+      "properties": {
+        "tier": { "$ref": "#/$defs/tierName" },
+        "score": { "type": "number", "minimum": 0 },
+        "rank": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "tierMetaObj": {
+      "type": "object",
+      "required": ["floor_score", "score_per_sec", "max_score"],
+      "additionalProperties": false,
+      "properties": {
+        "floor_score": { "type": "number", "minimum": 0 },
+        "score_per_sec": { "type": "number", "exclusiveMinimum": 0 },
+        "max_score": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "raid_key": { "type": "string", "pattern": "^(TA|GA)_\\d{3}$" },
+    "season_id": { "type": "integer", "minimum": 1 },
+    "mode": { "type": "string", "enum": ["TA", "GA"] },
+    "boss_id": { "type": "string", "minLength": 1 },
+    "terrain": { "type": "string", "enum": ["야외", "실내", "시가"] },
+    "armor_signature": { "type": "string", "minLength": 1 },
+    "armor_config": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/armorName" },
+      "additionalProperties": { "$ref": "#/$defs/tierName" }
+    },
+    "is_legacy_rules": { "type": "boolean", "default": false },
+    "notes": { "type": "string" },
+    "schedule": {
+      "type": "object",
+      "required": ["kr_status"],
+      "additionalProperties": false,
+      "properties": {
+        "jp_start": { "type": "string", "format": "date" },
+        "jp_end": { "type": "string", "format": "date" },
+        "kr_start": { "type": ["string", "null"], "format": "date" },
+        "kr_end": { "type": ["string", "null"], "format": "date" },
+        "kr_status": { "type": "string", "enum": ["upcoming", "live", "finished"] }
+      }
+    },
+    "tier_overrides": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/tierName" },
+      "additionalProperties": { "$ref": "#/$defs/tierMetaObj" }
+    },
+    "segments": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["tier_counts"],
+        "additionalProperties": false,
+        "properties": {
+          "tier_counts": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "$ref": "#/$defs/tierName" },
+            "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 3 }
+          },
+          "floor_score": { "type": "number", "minimum": 0 },
+          "max_score": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "rankings": {
+      "type": "object",
+      "required": ["jp", "kr"],
+      "additionalProperties": false,
+      "properties": {
+        "jp": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/rankPoint" }
+        },
+        "kr": {
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/rankPoint" }
+        }
+      }
+    },
+    "sub_raids": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jp": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/armorName" },
+          "additionalProperties": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/subRankPoint" }
+          }
+        }
+      }
+    },
+    "kr_progress_snapshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["captured_at", "hours_left", "points"],
+        "additionalProperties": false,
+        "properties": {
+          "captured_at": { "type": "string", "format": "date-time" },
+          "hours_left": { "type": "number", "minimum": 0, "maximum": 168 },
+          "source": { "type": "string", "enum": ["plana", "yuzutrend", "mollulog", "manual"] },
+          "points": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["segment", "score", "live_rank"],
+              "additionalProperties": false,
+              "properties": {
+                "segment": { "type": "string", "minLength": 1 },
+                "score": { "type": "number", "minimum": 0 },
+                "live_rank": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "mode": { "const": "TA" } } },
+      "then": { "properties": { "armor_config": { "minProperties": 1, "maxProperties": 1 } } }
+    },
+    {
+      "if": { "properties": { "mode": { "const": "GA" } } },
+      "then": { "properties": { "armor_config": { "minProperties": 3, "maxProperties": 3 } } }
+    },
+    {
+      "if": { "properties": { "schedule": { "properties": { "kr_status": { "const": "finished" } } } } },
+      "then": {
+        "properties": {
+          "rankings": { "properties": { "kr": { "type": "array", "minItems": 2 } } }
+        }
+      }
+    }
+  ]
+}

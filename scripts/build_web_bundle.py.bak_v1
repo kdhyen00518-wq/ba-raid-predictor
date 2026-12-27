@@ -1,0 +1,523 @@
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+from scipy.interpolate import PchipInterpolator
+
+from adaptive_raid_predictor import (
+    AdaptiveRaidPredictor,
+    RaidSeasonData as PredictorSeasonData,
+    SegmentCurve,
+    SegmentMeta as PredictorSegmentMeta,
+    TierMeta as PredictorTierMeta,
+)
+from raid_data_pipeline import RaidSeasonData as PipelineSeasonData, load_master_dataset
+
+BUNDLE_VERSION = "1.0.0"
+KST = timezone(timedelta(hours=9))
+
+
+# =============================================================================
+# 1. SciPy PCHIP 다항식 계수 직렬화 유틸리티
+# =============================================================================
+def serialize_pchip_ppoly(pchip: PchipInterpolator) -> Dict[str, Any]:
+    """
+    SciPy PchipInterpolator의 구간 매듭(x)과 구간별 3차 계수([c3, c2, c1, c0]) 추출.
+    구간 i (x[i] <= t <= x[i+1], dx = t - x[i])에서:
+      P(t)  = ((c3*dx + c2)*dx + c1)*dx + c0
+      P'(t) = (3*c3*dx + 2*c2)*dx + c1
+    """
+    return {
+        "x": [float(v) for v in pchip.x],
+        "c": [[float(coef) for coef in row] for row in pchip.c.T],
+    }
+
+
+def export_score_rank_curve(scores: np.ndarray, ranks: np.ndarray) -> Dict[str, Any]:
+    """(score -> ln rank) 단조 감소 곡선을 JS 직독용 JSON 객체로 직렬화."""
+    df = (
+        pd.DataFrame({"score": scores, "rank": ranks})
+        .groupby("score", as_index=False)["rank"]
+        .max()
+        .sort_values("score", ascending=True)
+    )
+    s = df["score"].to_numpy(dtype=float)
+    r = np.minimum.accumulate(np.maximum(df["rank"].to_numpy(dtype=float), 1.0))
+    log_r = np.log(r)
+
+    if len(s) >= 2:
+        pchip = PchipInterpolator(s, log_r, extrapolate=False)
+        right_slope = min(float(pchip.derivative()(s[-1])), 0.0)
+        ppoly = serialize_pchip_ppoly(pchip)
+    else:
+        right_slope = 0.0
+        ppoly = {"x": [float(s[0])], "c": []}
+
+    return {
+        "min_score": float(s[0]),
+        "max_score": float(s[-1]),
+        "worst_rank": float(r[0]),
+        "best_rank": float(r[-1]),
+        "n_points": int(len(s)),
+        "right_slope": float(right_slope),
+        "x": ppoly["x"],
+        "c": ppoly["c"],
+    }
+
+
+# =============================================================================
+# 2. 모드별(TA / GA) 일차별 진행률 프로파일 학습 및 직렬화
+# =============================================================================
+def default_progress_knots(mode: str) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """과거 스냅샷이 부족할 때 사용하는 KR 기본 진행률 매듭값."""
+    hours = np.array([0.0, 6.0, 12.0, 24.0, 48.0, 72.0, 96.0, 120.0])
+    if mode == "GA":
+        mults = np.array([1.00, 1.11, 1.20, 1.36, 1.72, 2.25, 3.05, 4.20])
+        sigmas = np.array([0.00, 0.028, 0.048, 0.078, 0.130, 0.195, 0.270, 0.350])
+    else:
+        mults = np.array([1.00, 1.09, 1.16, 1.28, 1.55, 1.92, 2.42, 3.10])
+        sigmas = np.array([0.00, 0.025, 0.042, 0.068, 0.115, 0.165, 0.220, 0.285])
+    return hours, np.log(mults), sigmas
+
+
+def _default_banded_knots(mode: str) -> Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray]]:
+    h_def, m_def, s_def = default_progress_knots(mode)
+    if mode == "TA":
+        h = np.array([0.0, 1.0, 3.0, 6.0, 12.0, 24.0, 48.0, 72.0, 96.0], dtype=float)
+        m_top = np.array([0.0, 0.012, 0.038, 0.077, 0.120, 0.157, 0.361, 0.774, 1.143], dtype=float)
+        s_top = np.array([0.0, 0.041, 0.039, 0.044, 0.053, 0.046, 0.083, 0.109, 0.259], dtype=float)
+        m_plat = np.array([0.0, 0.008, 0.030, 0.061, 0.098, 0.117, 0.212, 0.313, 0.454], dtype=float)
+        s_plat = np.array([0.0, 0.025, 0.025, 0.025, 0.025, 0.028, 0.132, 0.058, 0.138], dtype=float)
+        return {"top": (h, m_top, s_top), "plat": (h, m_plat, s_plat)}
+    return {"top": (h_def, m_def, s_def), "plat": (h_def, m_def, s_def)}
+
+
+def _interp_full_kr_rank(kr_df: pd.DataFrame, score: float) -> Optional[float]:
+    df = kr_df.sort_values("rank", ascending=True)
+    ranks = df["rank"].to_numpy(dtype=float)
+    scores = df["score"].to_numpy(dtype=float)
+    if len(scores) < 2:
+        return None
+    if score >= scores[0]:
+        return float(ranks[0])
+    if score <= scores[-1]:
+        return float(ranks[-1])
+    return float(np.interp(score, scores[::-1], ranks[::-1]))
+
+
+def fit_and_export_progress_profile(
+    mode: str,
+    snapshots_df: pd.DataFrame,
+    finished_seasons: List[PipelineSeasonData],
+    min_distinct_hours: int = 3,
+) -> Dict[str, Any]:
+    """Banded (Top <=3k vs Plat 3k~20k) progress PCHIP profile with season-level aggregation."""
+    hours_grid = [1.0, 3.0, 6.0, 12.0, 24.0, 48.0, 72.0, 96.0, 120.0, 144.0]
+    defaults = _default_banded_knots(mode)
+
+    obs: List[Dict[str, Any]] = []
+    if not snapshots_df.empty:
+        mode_snaps = snapshots_df[snapshots_df["mode"] == mode]
+        season_map = {s.season_id: s for s in finished_seasons if s.mode == mode and s.kr_df is not None}
+        for r in mode_snaps.itertuples(index=False):
+            sid = int(r.season_id)
+            if sid not in season_map:
+                continue
+            lr = float(r.live_rank)
+            sc = float(r.score)
+            if lr < 100.0 or lr > 20000.0:
+                continue
+            fr = _interp_full_kr_rank(season_map[sid].kr_df, sc)
+            if fr is None or fr < 100.0:
+                continue
+            ratio = lr / fr
+            if 0.02 <= ratio <= 1.15:
+                obs.append(
+                    {
+                        "season_id": sid,
+                        "hours_left": float(r.hours_left),
+                        "live_rank": lr,
+                        "log_mult": float(np.log(fr / lr)),
+                    }
+                )
+
+    def fit_one_band(band_name: str, lo_r: float, hi_r: float) -> Dict[str, Any]:
+        h_knots: List[float] = []
+        m_knots: List[float] = []
+        s_knots: List[float] = []
+
+        for target_h in hours_grid:
+            eff_tol = min(1.5, max(0.45, target_h * 0.25))
+            by_season: Dict[int, List[float]] = {}
+            for o in obs:
+                if abs(o["hours_left"] - target_h) <= eff_tol and lo_r <= o["live_rank"] <= hi_r:
+                    by_season.setdefault(o["season_id"], []).append(o["log_mult"])
+            if not by_season:
+                continue
+            season_meds = [float(np.median(v)) for v in by_season.values()]
+            med_lm = max(0.0, float(np.median(season_meds)))
+            std_lm = float(np.std(season_meds, ddof=1)) if len(season_meds) >= 2 else 0.15
+            std_lm = max(std_lm, 0.025)
+            h_knots.append(target_h)
+            m_knots.append(med_lm)
+            s_knots.append(std_lm)
+
+        if len(h_knots) >= min_distinct_hours:
+            h_arr = np.asarray([0.0] + h_knots, dtype=float)
+            m_arr = np.maximum.accumulate(np.asarray([0.0] + m_knots, dtype=float))
+            s_arr = np.asarray([0.0] + s_knots, dtype=float)
+            src_tag = "fitted_from_snapshots"
+        else:
+            h_arr, m_arr, s_arr = defaults[band_name]
+            src_tag = "default_profile"
+
+        mu_p = PchipInterpolator(h_arr, m_arr, extrapolate=False)
+        sig_p = PchipInterpolator(h_arr, s_arr, extrapolate=False)
+        return {
+            "source": src_tag,
+            "max_hours": float(h_arr[-1]),
+            "mu_pchip": serialize_pchip_ppoly(mu_p),
+            "sigma_pchip": serialize_pchip_ppoly(sig_p),
+        }
+
+    top_band = fit_one_band("top", 100.0, 3000.0)
+    plat_band = fit_one_band("plat", 3001.0, 20000.0)
+
+    return {
+        "source": plat_band["source"],
+        "max_hours": plat_band["max_hours"],
+        "rank_slope": 0.0,
+        "mu_pchip": plat_band["mu_pchip"],
+        "sigma_pchip": plat_band["sigma_pchip"],
+        "bands": {
+            "top_max_rank": 3000,
+            "top": top_band,
+            "plat": plat_band,
+        },
+    }
+
+
+# =============================================================================
+# 3. 파이프라인 데이터 -> 예측기 어댑터 & 시즌 번들 컴파일
+# =============================================================================
+def to_predictor_season(s: PipelineSeasonData) -> PredictorSeasonData:
+    return PredictorSeasonData(
+        season_id=s.season_id,
+        mode=s.mode,
+        boss_name=s.boss_name,
+        armor_signature=s.armor_signature,
+        terrain=s.terrain,
+        tier_meta={
+            k: PredictorTierMeta(v.floor_score, v.score_per_sec, v.max_score)
+            for k, v in s.tier_meta.items()
+        },
+        segment_meta={
+            k: PredictorSegmentMeta(v.segment_key, dict(v.tier_counts), v.floor_score)
+            for k, v in s.segment_meta.items()
+        },
+        jp_df=s.jp_df,
+        kr_df=s.kr_df,
+    )
+
+
+def load_raw_season_docs(seasons_dir: Path) -> Dict[str, Dict[str, Any]]:
+    raw_map: Dict[str, Dict[str, Any]] = {}
+    for fpath in sorted(seasons_dir.glob("*.json")):
+        doc = json.loads(fpath.read_text(encoding="utf-8"))
+        raw_map[doc["raid_key"]] = doc
+    return raw_map
+
+
+def compile_single_bundle(
+    target: PipelineSeasonData,
+    raw_doc: Dict[str, Any],
+    all_seasons: List[PipelineSeasonData],
+    snapshots_df: pd.DataFrame,
+    plat_rank: int = 12000,
+    recent_k: int = 5,
+    same_boss_k: int = 2,
+) -> Dict[str, Any]:
+    # 미래 누수 방지: 타겟보다 이전(season_id < target.season_id) 마감 시즌만 학습 풀로 사용
+    past_same_mode = [
+        s for s in all_seasons
+        if s.mode == target.mode and s.season_id < target.season_id and s.kr_df is not None
+    ]
+
+    if past_same_mode:
+        pred_history = [to_predictor_season(s) for s in past_same_mode]
+        pred_target = to_predictor_season(target)
+        model = AdaptiveRaidPredictor(recent_k=recent_k, same_boss_k=same_boss_k).fit_for_target(
+            pred_history, pred_target
+        )
+        same_boss_hits = sum(1 for x in model.selected_info if x.pool_role in ("SAME_BOSS_2", "BOTH"))
+        selected_seasons = [
+            {
+                "season_id": x.season_id,
+                "boss_name": x.boss_name,
+                "armor_signature": x.armor_signature,
+                "terrain": x.terrain,
+                "pool_role": x.pool_role,
+                "w_macro": x.w_macro,
+                "w_dt": x.w_dt,
+                "era_alpha": x.era_alpha,
+                "era_beta": x.era_beta,
+            }
+            for x in model.selected_info
+        ]
+        model_block = {
+            "fit_status": "fitted",
+            "alpha": float(model.alpha),
+            "beta": float(model.beta),
+            "delta_t_by_tier": {k: float(v) for k, v in model.delta_t_by_tier.items()},
+            "meta_delta_t_by_tier": {k: float(v) for k, v in model.meta_delta_t_by_tier.items()},
+            "default_delta_t": float(model.default_delta_t),
+            # 동일 보스 매칭이 있으면 사전 dt 표준편차를 좁혀 초반 노이즈 억제
+            "prior_scales": [0.18 if target.mode == "TA" else 0.20, 0.06, 3.8 if same_boss_hits > 0 else 6.0],
+            "shape_noise": 0.035 if target.mode == "TA" else 0.040,
+            "same_boss_matched_count": same_boss_hits,
+            "calibration_params": {
+                "method": "hierarchical_eb_v2",
+                "sigma_prior": 0.14 if target.mode == "TA" else 0.16,
+                "tau_seg": 0.12 if target.mode == "TA" else 0.14,
+                "unobs_shrink": 0.30,
+                "min_live_rank": 500,
+                "max_live_rank": 20000,
+                "min_jp_points_for_global": 5,
+                "seam_imp_margin": 1.08,
+            },
+            "selected_seasons": selected_seasons,
+        }
+    else:
+        # 최초 시즌 등 학습 이력이 아직 0개일 때의 안전한 기본값 폴백
+        model_block = {
+            "fit_status": "fallback_default",
+            "alpha": 0.52,
+            "beta": 0.91,
+            "delta_t_by_tier": {t: 5.0 for t in target.tier_meta},
+            "meta_delta_t_by_tier": {t: 5.0 for t in target.tier_meta},
+            "default_delta_t": 5.0,
+            "prior_scales": [0.22, 0.08, 7.0],
+            "shape_noise": 0.045,
+            "same_boss_matched_count": 0,
+            "calibration_params": {
+                "method": "hierarchical_eb_v2",
+                "sigma_prior": 0.14 if target.mode == "TA" else 0.16,
+                "tau_seg": 0.12 if target.mode == "TA" else 0.14,
+                "unobs_shrink": 0.30,
+                "min_live_rank": 500,
+                "max_live_rank": 20000,
+                "min_jp_points_for_global": 5,
+                "seam_imp_margin": 1.08,
+            },
+            "selected_seasons": [],
+        }
+
+    # 진행률 프로파일도 타겟 이전 마감 시즌 스냅샷만으로 학습
+    past_snaps = snapshots_df[snapshots_df["season_id"] < target.season_id] if not snapshots_df.empty else snapshots_df
+    progress_block = fit_and_export_progress_profile(target.mode, past_snaps, past_same_mode)
+
+    # 타겟 시즌 JP 세그먼트 곡선 직렬화
+    jp_curves = {
+        str(seg): export_score_rank_curve(grp["score"].to_numpy(), grp["rank"].to_numpy())
+        for seg, grp in target.jp_df.groupby("segment")
+    }
+
+    # 대결전 개별 속성 JP 곡선 직렬화 (존재 시)
+    jp_sub_curves: Dict[str, Dict[str, Any]] = {}
+    if target.jp_sub_dfs:
+        for armor, df in target.jp_sub_dfs.items():
+            jp_sub_curves[armor] = {}
+            for tier, grp in df.groupby("tier"):
+                jp_sub_curves[armor][str(tier)] = export_score_rank_curve(
+                    grp["score"].to_numpy(), grp["rank"].to_numpy()
+                )
+
+    # 최신 실시간 스냅샷 추출 (hours_left가 가장 작은 스냅샷을 기본 앵커로 프리로드)
+    raw_snaps = raw_doc.get("kr_progress_snapshots") or []
+    latest_snapshot = None
+    if raw_snaps:
+        best_snap = min(raw_snaps, key=lambda s: float(s["hours_left"]))
+        latest_snapshot = {
+            "captured_at": best_snap["captured_at"],
+            "hours_left": float(best_snap["hours_left"]),
+            "source": best_snap.get("source", "manual"),
+            "anchors": [
+                {
+                    "segment": pt["segment"],
+                    "score": float(pt["score"]),
+                    "live_rank": int(pt["live_rank"]),
+                    "anchor_noise": 0.02,
+                }
+                for pt in best_snap["points"]
+            ],
+        }
+
+    all_snapshots = [
+        {
+            "captured_at": s["captured_at"],
+            "hours_left": float(s["hours_left"]),
+            "source": s.get("source", "manual"),
+            "anchors": [
+                {
+                    "segment": pt["segment"],
+                    "score": float(pt["score"]),
+                    "live_rank": int(pt["live_rank"]),
+                    "anchor_noise": 0.02,
+                }
+                for pt in s.get("points", [])
+            ],
+        }
+        for s in sorted(raw_snaps, key=lambda x: float(x["hours_left"]), reverse=True)
+    ]
+
+    return {
+        "bundle_version": BUNDLE_VERSION,
+        "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
+        "raid": {
+            "raid_key": target.raid_key,
+            "mode": target.mode,
+            "season_id": target.season_id,
+            "boss_name": target.boss_name,
+            "armor_signature": target.armor_signature,
+            "armor_config": raw_doc["armor_config"],
+            "terrain": target.terrain,
+            "kr_status": target.kr_status,
+            "schedule": raw_doc.get("schedule", {}),
+            "plat_rank": plat_rank,
+        },
+        "tier_meta": {
+            t: {
+                "floor_score": m.floor_score,
+                "score_per_sec": m.score_per_sec,
+                "max_score": m.max_score,
+            }
+            for t, m in target.tier_meta.items()
+        },
+        "segments": {
+            k: {
+                "tier_counts": dict(m.tier_counts),
+                "floor_score": m.floor_score,
+                "max_score": m.max_score,
+            }
+            for k, m in target.segment_meta.items()
+        },
+        "ordered_segments": target.ordered_segments,
+        "model": model_block,
+        "progress_profile": progress_block,
+        "jp_curves": jp_curves,
+        "jp_sub_curves": jp_sub_curves,
+        "latest_snapshot": latest_snapshot,
+        "snapshots": all_snapshots,
+    }
+
+
+def build_web_bundles(
+    data_dir: Path,
+    out_dir: Path,
+    schemas_dir: Optional[Path] = None,
+    target_keys: Optional[List[str]] = None,
+    include_finished: bool = False,
+    plat_rank: int = 12000,
+) -> None:
+    bosses_path = data_dir / "bosses.json"
+    seasons_dir = data_dir / "seasons"
+
+    seasons, snapshots_df, issues = load_master_dataset(
+        bosses_path=bosses_path,
+        seasons_dir=seasons_dir,
+        schemas_dir=schemas_dir,
+        strict=True,
+        include_legacy=False,
+    )
+    raw_docs = load_raw_season_docs(seasons_dir)
+
+    if target_keys:
+        key_set = set(target_keys)
+        targets = [s for s in seasons if s.raid_key in key_set]
+    elif include_finished:
+        targets = list(seasons)
+    else:
+        targets = [s for s in seasons if s.kr_status in ("live", "upcoming")]
+        if not targets and seasons:
+            # live/upcoming이 없을 때는 가장 최신 시즌 1개를 기본 빌드
+            targets = [seasons[-1]]
+
+    raids_out = out_dir / "raids"
+    raids_out.mkdir(parents=True, exist_ok=True)
+    if not target_keys:
+        for stale in raids_out.glob("*.json"):
+            stale.unlink()
+
+    index_items = []
+    for t in targets:
+        bundle = compile_single_bundle(
+            target=t,
+            raw_doc=raw_docs[t.raid_key],
+            all_seasons=seasons,
+            snapshots_df=snapshots_df,
+            plat_rank=plat_rank,
+        )
+        rel_path = f"raids/{t.raid_key}.json"
+        (out_dir / rel_path).write_text(
+            json.dumps(bundle, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+        index_items.append(
+            {
+                "raid_key": t.raid_key,
+                "mode": t.mode,
+                "season_id": t.season_id,
+                "boss_name": t.boss_name,
+                "armor_signature": t.armor_signature,
+                "terrain": t.terrain,
+                "kr_status": t.kr_status,
+                "bundle_path": rel_path,
+                "has_live_snapshot": bundle["latest_snapshot"] is not None,
+            }
+        )
+        print(
+            f"[컴파일 완료] {t.raid_key} ({t.boss_name} / {t.armor_signature}) "
+            f"-> alpha={bundle['model']['alpha']:.3f}, beta={bundle['model']['beta']:.3f}, "
+            f"dt={ {k: round(v, 2) for k, v in bundle['model']['delta_t_by_tier'].items()} }"
+        )
+
+    index_doc = {
+        "bundle_version": BUNDLE_VERSION,
+        "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
+        "raids": sorted(index_items, key=lambda x: (x["kr_status"] != "live", x["mode"], -x["season_id"])),
+    }
+    (out_dir / "bundle_index.json").write_text(
+        json.dumps(index_doc, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"\n[인덱스 저장] {out_dir / 'bundle_index.json'} (총 {len(index_items)}개 번들, 경고 {len(issues)}건)")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="마스터 JSON -> 정적 웹용 예측 모델 번들 빌더")
+    parser.add_argument("--data-dir", type=Path, default=Path("data"), help="마스터 데이터 폴더 (기본: ./data)")
+    parser.add_argument("--out-dir", type=Path, default=Path("web_data"), help="웹 번들 출력 폴더 (기본: ./web_data)")
+    parser.add_argument("--schemas-dir", type=Path, default=None, help="JSON 스키마 폴더 (선택)")
+    parser.add_argument("--raid-key", nargs="*", default=None, help="특정 raid_key만 컴파일 (예: TA_074 GA_021)")
+    parser.add_argument("--all", action="store_true", help="마감된 과거 시즌 포함 전체 번들 생성")
+    parser.add_argument("--plat-rank", type=int, default=12000, help="기본 플래티넘 컷 등수 (기본: 12000)")
+    args = parser.parse_args()
+
+    build_web_bundles(
+        data_dir=args.data_dir,
+        out_dir=args.out_dir,
+        schemas_dir=args.schemas_dir,
+        target_keys=args.raid_key,
+        include_finished=args.all,
+        plat_rank=args.plat_rank,
+    )
+
+
+if __name__ == "__main__":
+    main()

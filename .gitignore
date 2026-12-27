@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+_tmp_*.py
+*.log
+*cookie*
+*session*
+*token*
+.env
+~$*.xlsx
+arona_data/

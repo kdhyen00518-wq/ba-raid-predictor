@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>키보토스 총력전·대결전 등수 예측기</title>
+  <style>
+    :root {
+      --bg: #eef7ff;
+      --surface: #ffffff;
+      --surface-alt: #f5faff;
+      --border: #c9e1f6;
+      --border-strong: #9ac5ea;
+      --text: #0f2537;
+      --muted: #52708a;
+      --accent-sky: #0ea5e9;
+      --accent-pink: #ec4899;
+      --grad: linear-gradient(135deg, #f472b6 0%, #38bdf8 100%);
+      --ok: #059669;
+      --warn: #d97706;
+      --danger: #e11d48;
+      --radius: 3px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      background: var(--grad);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-bottom: 2px solid #7dd3fc;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      font-size: 12px;
+      opacity: 0.92;
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 12px auto 24px;
+      padding: 0 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e1effb;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 14px;
+      background: var(--grad);
+      border-radius: 1px;
+    }
+
+    .grid-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-sky);
+      background: #ffffff;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #e6f4ff;
+      border-color: var(--accent-sky);
+    }
+
+    .btn-primary {
+      background: var(--grad);
+      color: #ffffff;
+      border: none;
+    }
+
+    .btn-primary:hover { filter: brightness(0.96); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 2px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .badge-pink { background: #fce7f3; color: #be185d; border-color: #fbcfe8; }
+    .badge-live { background: #dcfce7; color: #166534; border-color: #86efac; }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cutoff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .cutoff-grid { grid-template-columns: 1fr; }
+    }
+
+    .kpi {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: var(--radius);
+      padding: 10px;
+    }
+
+    .kpi.highlight {
+      background: linear-gradient(180deg, #ffffff 0%, #eff8ff 100%);
+      border-color: var(--accent-sky);
+      border-top: 3px solid var(--accent-sky);
+    }
+
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .kpi-val {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 2px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .result-hero {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+    }
+
+    .result-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rank-big {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 2px;
+      color: #ffffff;
+    }
+
+    .status-safe { background: var(--ok); }
+    .status-lead { background: var(--accent-sky); }
+    .status-edge { background: var(--warn); }
+    .status-risk { background: var(--danger); }
+
+    .gauge-wrap { margin-top: 10px; }
+    .gauge-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .gauge-track {
+      height: 12px;
+      background: #dbeafe;
+      border: 1px solid #bfdbfe;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .gauge-fill { height: 100%; width: 0%; transition: width 0.2s ease; }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .stat-mini {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 8px;
+    }
+
+    .stat-mini .k { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .stat-mini .v {
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #ffffff;
+    }
+
+    #curveCanvas { width: 100%; height: 100%; display: block; }
+
+    .anchor-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .anchor-table th, .anchor-table td {
+      border: 1px solid var(--border);
+      padding: 5px 7px;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .anchor-table th { background: var(--surface-alt); color: var(--muted); font-weight: 700; }
+
+    .custom-editor {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    .custom-editor.open { display: block; }
+
+    .custom-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 90px 58px;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .custom-row { grid-template-columns: 90px 1fr 50px; }
+      .custom-row .seg-preview { display: none; }
+    }
+
+    .muted-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    .error-banner {
+      display: none;
+      background: #fff1f2;
+      color: #9f1239;
+      border: 1px solid #fecdd3;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>키보토스 레이드 등수 예측기</h1>
+        <span>Hierarchical Segment EB · Banded KR Progress</span>
+      </div>
+      <div class="top-actions">
+        <button id="btnExportPng" class="btn" type="button">결과 카드 PNG 저장</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="errorBanner" class="error-banner"></div>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">시즌 및 보정 시점 선택</div>
+        <div id="seasonBadges" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+      </div>
+
+      <div id="modeFilterRow" class="preset-row" style="margin-bottom:8px;">
+        <button class="btn btn-sm mode-filter btn-primary" data-mode="ALL" type="button">전체</button>
+        <button class="btn btn-sm mode-filter" data-mode="TA" type="button">총력전 (TA)</button>
+        <button class="btn btn-sm mode-filter" data-mode="GA" type="button">대결전 (GA)</button>
+      </div>
+
+      <div class="grid-controls">
+        <label class="field">
+          시즌 선택
+          <select id="seasonSelect"></select>
+        </label>
+
+        <label class="field">
+          스냅샷 시점 (리플레이 / 실시간 보정)
+          <select id="snapshotSelect"></select>
+        </label>
+
+        <label class="field">
+          목표 등수 컷
+          <div style="display:flex;gap:5px;">
+            <input id="targetRankInput" type="number" min="1" max="100000" step="100" value="12000" />
+            <button id="btnToggleCustom" class="btn" type="button">직접 입력</button>
+          </div>
+        </label>
+      </div>
+
+      <div class="preset-row">
+        <button class="btn btn-sm target-preset" data-rank="1000" type="button">1,000위</button>
+        <button class="btn btn-sm target-preset" data-rank="5000" type="button">5,000위</button>
+        <button class="btn btn-sm target-preset" data-rank="12000" type="button">12,000위 (플래)</button>
+        <button class="btn btn-sm target-preset" data-rank="55000" type="button">55,000위 (골드)</button>
+      </div>
+
+      <div id="modelMetaStrip" class="meta-strip"></div>
+
+      <div id="customEditor" class="custom-editor">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px;">
+          <label class="field" style="width:160px;">
+            마감까지 남은 시간 (h)
+            <input id="customHoursInput" type="number" min="0" max="168" step="0.5" value="24" />
+          </label>
+          <button id="btnAddAnchor" class="btn" type="button">+ 앵커 행 추가</button>
+          <button id="btnApplyCustom" class="btn btn-primary" type="button">커스텀 보정 적용</button>
+          <button id="btnResetPrior" class="btn" type="button">사전 예측 복귀</button>
+        </div>
+        <div id="customAnchorList"></div>
+        <div class="muted-note">
+          인게임 현재 순위표에서 500위~20,000위 구간의 등수·점수(예: 12,000위 컷)를 입력하면 계층적 세그먼트 EB 보정이 즉시 반영됩니다.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title" id="cutoffCardTitle">목표 12,000위 예상 컷 (80% 신뢰구간)</div>
+        <span id="calBadge" class="badge">대기 중</span>
+      </div>
+      <div class="cutoff-grid">
+        <div class="kpi">
+          <div class="kpi-label">낙관 컷 (하위 10%)</div>
+          <div class="kpi-val" id="cutOptScore">-</div>
+          <div class="kpi-sub" id="cutOptMeta">-</div>
+        </div>
+        <div class="kpi highlight">
+          <div class="kpi-label">기준 예상 컷 (중앙값)</div>
+          <div class="kpi-val" id="cutExpScore">-</div>
+          <div class="kpi-sub" id="cutExpMeta">-</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">안전 컷 (상위 90%)</div>
+          <div class="kpi-val" id="cutSafeScore">-</div>
+          <div class="kpi-sub" id="cutSafeMeta">-</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-main">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">내 점수 최종 등수 · 침수 판독</div>
+          <span id="mySegBadge" class="badge badge-pink">-</span>
+        </div>
+
+        <div class="grid-controls" style="grid-template-columns: 1.2fr 0.8fr;">
+          <label class="field">
+            내 점수
+            <input id="myScoreInput" type="text" inputmode="numeric" placeholder="예: 40,050,000" />
+          </label>
+          <label class="field">
+            현재 내 실시간 등수 (선택)
+            <input id="myLiveRankInput" type="number" min="1" max="300000" placeholder="미입력 시 무시" />
+          </label>
+        </div>
+
+        <div class="preset-row">
+          <button id="btnFillOpt" class="btn btn-sm" type="button">낙관 컷 입력</button>
+          <button id="btnFillExp" class="btn btn-sm" type="button">기준 컷 입력</button>
+          <button id="btnFillSafe" class="btn btn-sm" type="button">안전 컷 입력</button>
+          <button id="btnDeltaPlus" class="btn btn-sm" type="button">+5초</button>
+          <button id="btnDeltaMinus" class="btn btn-sm" type="button">-5초</button>
+        </div>
+
+        <div class="result-hero">
+          <div class="result-top">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--muted);">예상 최종 등수 (중앙값)</div>
+              <div class="rank-big" id="predMedianRank">-</div>
+            </div>
+            <span id="statusPill" class="status-pill status-lead">-</span>
+          </div>
+
+          <div class="gauge-wrap">
+            <div class="gauge-head">
+              <span id="drownLabel">침수 확률 (목표 컷 이탈 가능성)</span>
+              <span id="drownPct">-</span>
+            </div>
+            <div class="gauge-track">
+              <div id="drownFill" class="gauge-fill"></div>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-mini">
+              <div class="k">낙관 (상위 10%)</div>
+              <div class="v" id="predOptRank">-</div>
+            </div>
+            <div class="stat-mini">
+              <div class="k">보수 (하위 90%)</div>
+              <div class="v" id="predPesRank">-</div>
+            </div>
+            <div class="stat-mini">
+              <div class="k">기준 컷 대비</div>
+              <div class="v" id="scoreGapText">-</div>
+            </div>
+          </div>
+        </div>
+        <div id="highRankHint" class="muted-note" style="display:none;color:#b45309;font-weight:700;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">세그먼트 점수-등수 예측 곡선</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="btnZoomChart" class="btn btn-sm" type="button">경쟁 구간 확대: ON</button>
+            <select id="chartSegSelect" style="width:auto;padding:4px 8px;font-size:12px;"></select>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="curveCanvas"></canvas>
+        </div>
+        <div class="muted-note" id="chartCaption">
+          하늘색 실선: 예상 최종 등수 · 연한 밴드: 80% 신뢰구간 · 분홍 수직선: 내 점수 · 점선: 목표 컷
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">적용된 실시간 스냅샷 앵커 및 세그먼트별 보정 배수</div>
+        <span id="scaleSummaryText" style="font-size:12px;font-weight:700;color:var(--muted);">-</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="anchor-table">
+          <thead>
+            <tr>
+              <th>난이도</th>
+              <th>실시간 등수</th>
+              <th>관측 점수</th>
+              <th>진행률 투영 최종등수</th>
+              <th>세그먼트 보정배수</th>
+            </tr>
+          </thead>
+          <tbody id="anchorTableBody">
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);">사전 예측 모드 (적용된 스냅샷 없음)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { RaidPredictionEngine } from "./raid_engine.js";
+
+    const $ = (id) => document.getElementById(id);
+    const fmtInt = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString("ko-KR") : "-");
+    const fmtScore = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString("ko-KR") : "-");
+
+    const state = {
+      indexItems: [],
+      bundleCache: new Map(),
+      bundle: null,
+      engine: null,
+      cutoffBand: null,
+      lastPred: null,
+      targetRank: 12000,
+      chartZoom: true,
+      snapshotLabel: "사전 예측",
+    };
+
+    function showError(msg) {
+      const el = $("errorBanner");
+      if (!msg) {
+        el.style.display = "none";
+        el.textContent = "";
+      } else {
+        el.style.display = "block";
+        el.textContent = msg;
+      }
+    }
+
+    function parseScoreInput() {
+      const raw = $("myScoreInput").value.replace(/[^\d]/g, "");
+      const num = Number(raw);
+      return Number.isFinite(num) && num > 0 ? num : null;
+    }
+
+    function setScoreInput(val) {
+      $("myScoreInput").value = fmtScore(val);
+    }
+
+    function renderSeasonOptions(modeFilter = "ALL") {
+      state.modeFilter = modeFilter;
+      document.querySelectorAll(".mode-filter").forEach((b) => {
+        b.classList.toggle("btn-primary", b.dataset.mode === modeFilter);
+      });
+      const filtered = (state.indexItems || []).filter((it) => modeFilter === "ALL" || it.mode === modeFilter);
+      const sel = $("seasonSelect");
+      sel.innerHTML = "";
+      for (const it of filtered) {
+        const opt = document.createElement("option");
+        opt.value = it.raid_key;
+        const statusTag = it.kr_status === "live" ? "[진행중] " : it.kr_status === "upcoming" ? "[예정] " : "";
+        const modeTag = it.mode === "GA" ? "[대결전] " : "[총력전] ";
+        opt.textContent = `${statusTag}${modeTag}${it.raid_key} · ${it.boss_name} (${it.terrain})`;
+        sel.appendChild(opt);
+      }
+      return filtered;
+    }
+
+    async function loadIndex() {
+      const resp = await fetch("./web_data/bundle_index.json");
+      if (!resp.ok) throw new Error(`bundle_index.json 로드 실패 (HTTP ${resp.status})`);
+      const idx = await resp.json();
+      const orderMap = { live: 0, upcoming: 1, finished: 2 };
+      const items = (idx.raids || []).slice().sort((a, b) => {
+        const sa = orderMap[a.kr_status] ?? 2;
+        const sb = orderMap[b.kr_status] ?? 2;
+        if (sa !== sb) return sa - sb;
+        if (a.mode !== b.mode) return a.mode === "TA" ? -1 : 1;
+        return b.season_id - a.season_id;
+      });
+      if (items.length === 0) throw new Error("로드할 시즌 번들이 없습니다.");
+      state.indexItems = items;
+
+      const filtered = renderSeasonOptions("ALL");
+      document.querySelectorAll(".mode-filter").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const list = renderSeasonOptions(btn.dataset.mode);
+          if (list.length > 0) {
+            $("seasonSelect").value = list[0].raid_key;
+            await selectSeason(list[0].raid_key);
+          }
+        });
+      });
+
+      const defaultItem = filtered.find((x) => x.kr_status === "live") || filtered[0];
+      $("seasonSelect").value = defaultItem.raid_key;
+      await selectSeason(defaultItem.raid_key);
+    }
+
+    async function selectSeason(raidKey) {
+      showError("");
+      const item = state.indexItems.find((x) => x.raid_key === raidKey);
+      if (!item) return;
+
+      let bundle = state.bundleCache.get(raidKey);
+      if (!bundle) {
+        const url = item.bundle_path.startsWith("/") ? item.bundle_path : `./web_data/${item.bundle_path}`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`${raidKey} 번들 로드 실패 (HTTP ${resp.status})`);
+        bundle = await resp.json();
+        state.bundleCache.set(raidKey, bundle);
+      }
+
+      state.bundle = bundle;
+      state.engine = new RaidPredictionEngine(bundle);
+      state.targetRank = bundle.raid.plat_rank || 12000;
+      $("targetRankInput").value = state.targetRank;
+
+      renderSeasonHeader();
+      populateSnapshotSelect();
+      populateChartSegments();
+
+      const snaps = bundle.snapshots || [];
+      $("snapshotSelect").value = snaps.length > 0 ? String(snaps.length - 1) : "prior";
+      applySelectedSnapshot();
+
+      if (state.cutoffBand) {
+        setScoreInput(state.cutoffBand.expectedCutoff.score);
+      }
+      renderAll();
+    }
+
+    function renderSeasonHeader() {
+      const b = state.bundle;
+      const r = b.raid;
+      const badges = $("seasonBadges");
+      badges.innerHTML = "";
+      const addBadge = (txt, cls = "") => {
+        const sp = document.createElement("span");
+        sp.className = `badge ${cls}`.trim();
+        sp.textContent = txt;
+        badges.appendChild(sp);
+      };
+      addBadge(`${r.mode === "GA" ? "대결전" : "총력전"} S${r.season_id}`);
+      addBadge(r.terrain);
+      if (r.mode === "GA" && r.armor_config) {
+        const acTxt = Object.entries(r.armor_config).map(([a, t]) => `${a}:${t.slice(0, 1)}`).join(" · ");
+        if (acTxt) addBadge(acTxt);
+      }
+      addBadge(r.kr_status.toUpperCase(), r.kr_status === "live" ? "badge-live" : "badge-pink");
+
+      const m = b.model;
+      const bands = b.progress_profile?.bands;
+      const progSrc = bands ? `${bands.plat?.source || "default"}` : (b.progress_profile?.source || "default");
+      $("modelMetaStrip").innerHTML = [
+        `<span>모델: <b>${m.fit_status}</b></span>`,
+        b.ga_rank_map ? `<span>GA 비선형 매핑 (<b>${b.ga_rank_map.n_seasons}시즌</b>)</span>` : `<span>α=<b>${m.alpha.toFixed(2)}</b>, β=<b>${m.beta.toFixed(4)}</b></span>`,
+        `<span>진행률: <b>${progSrc}</b></span>`,
+        `<span>빌드: <b>${b.generated_at.slice(0, 16).replace("T", " ")}</b></span>`,
+      ].join(" · ");
+    }
+
+    function populateSnapshotSelect() {
+      const sel = $("snapshotSelect");
+      sel.innerHTML = "";
+
+      const optPrior = document.createElement("option");
+      optPrior.value = "prior";
+      optPrior.textContent = "사전 예측 (JP 데이터 기반 · 스냅샷 없음)";
+      sel.appendChild(optPrior);
+
+      const snaps = state.bundle.snapshots || [];
+      snaps.forEach((s, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        const hStr = s.hours_left >= 1 ? `마감 ${s.hours_left.toFixed(1)}h 전` : `마감 ${Math.round(s.hours_left * 60)}분 전`;
+        opt.textContent = `${hStr} (${s.anchors.length}개 앵커 · ${s.captured_at.slice(5, 16).replace("T", " ")})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function populateChartSegments() {
+      const sel = $("chartSegSelect");
+      sel.innerHTML = "";
+      for (const seg of state.bundle.ordered_segments) {
+        if (!state.bundle.jp_curves[seg]) continue;
+        const opt = document.createElement("option");
+        opt.value = seg;
+        opt.textContent = seg;
+        sel.appendChild(opt);
+      }
+    }
+
+    function applySelectedSnapshot() {
+      const val = $("snapshotSelect").value;
+      if (val === "prior") {
+        state.engine.resetToPrior();
+        state.snapshotLabel = "사전 예측 (스냅샷 없음)";
+      } else {
+        const snap = state.bundle.snapshots[Number(val)];
+        if (snap) {
+          state.engine.calibrateLive(snap.anchors, snap.hours_left, { liveCdf: snap.live_cdf || null });
+          state.snapshotLabel = `마감 ${snap.hours_left.toFixed(1)}h 전 스냅샷`;
+          loadAnchorsIntoCustomEditor(snap.anchors, snap.hours_left);
+        }
+      }
+      renderAll();
+    }
+
+    function loadAnchorsIntoCustomEditor(anchors, hoursLeft) {
+      $("customHoursInput").value = Number(hoursLeft).toFixed(1);
+      const wrap = $("customAnchorList");
+      wrap.innerHTML = "";
+      for (const a of anchors) {
+        addCustomAnchorRow(a.live_rank, a.score);
+      }
+    }
+
+    function addCustomAnchorRow(rankVal = "", scoreVal = "") {
+      const wrap = $("customAnchorList");
+      const row = document.createElement("div");
+      row.className = "custom-row";
+      row.innerHTML = `
+        <input type="number" class="ca-rank" min="1" max="200000" placeholder="등수(예:12000)" value="${rankVal}" />
+        <input type="text" class="ca-score" inputmode="numeric" placeholder="점수(예:40030000)" value="${scoreVal ? fmtScore(scoreVal) : ""}" />
+        <span class="seg-preview badge" style="text-align:center;">-</span>
+        <button type="button" class="btn btn-sm ca-del">삭제</button>
+      `;
+      const scoreEl = row.querySelector(".ca-score");
+      const segEl = row.querySelector(".seg-preview");
+      const syncSeg = () => {
+        const sc = Number(scoreEl.value.replace(/[^\d]/g, ""));
+        segEl.textContent = sc > 0 && state.engine ? state.engine.inferSegment(sc) : "-";
+      };
+      scoreEl.addEventListener("input", syncSeg);
+      row.querySelector(".ca-del").addEventListener("click", () => row.remove());
+      wrap.appendChild(row);
+      syncSeg();
+    }
+
+    function applyCustomCalibration() {
+      const h = Number($("customHoursInput").value);
+      const hoursLeft = Number.isFinite(h) && h >= 0 ? h : 24;
+      const anchors = [];
+      for (const row of $("customAnchorList").querySelectorAll(".custom-row")) {
+        const lr = Number(row.querySelector(".ca-rank").value);
+        const sc = Number(row.querySelector(".ca-score").value.replace(/[^\d]/g, ""));
+        if (lr >= 1 && sc > 0) {
+          anchors.push({ live_rank: lr, score: sc, segment: state.engine.inferSegment(sc) });
+        }
+      }
+      if (anchors.length === 0) {
+        showError("유효한 (등수, 점수) 앵커를 1개 이상 입력해 주세요.");
+        return;
+      }
+      showError("");
+      state.engine.calibrateLive(anchors, hoursLeft);
+      state.snapshotLabel = `커스텀 보정 (${hoursLeft.toFixed(1)}h 전 · ${anchors.length}앵커)`;
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!state.engine) return;
+      const tRank = Math.max(1, Number($("targetRankInput").value) || 12000);
+      state.targetRank = tRank;
+      $("cutoffCardTitle").textContent = `목표 ${fmtInt(tRank)}위 예상 컷 (80% 신뢰구간)`;
+
+      const band = state.engine.predictCutoffBand(tRank, 0.8);
+      state.cutoffBand = band;
+
+      $("cutOptScore").textContent = fmtScore(band.optimisticCutoff.score);
+      $("cutOptMeta").textContent = `${band.optimisticCutoff.segment}`;
+      $("cutExpScore").textContent = fmtScore(band.expectedCutoff.score);
+      $("cutExpMeta").textContent = `${band.expectedCutoff.segment}`;
+      $("cutSafeScore").textContent = fmtScore(band.safeCutoff.score);
+      $("cutSafeMeta").textContent = `${band.safeCutoff.segment}`;
+
+      const cs = state.engine.calibrationSummary;
+      $("calBadge").textContent =
+        cs.mode === "prior"
+          ? "사전 예측 (EB w=0.00)"
+          : cs.hybridActive
+            ? `${state.snapshotLabel} · D2-Fine (EB w=${cs.ebWeight.toFixed(2)})`
+            : `${state.snapshotLabel} · EB w=${cs.ebWeight.toFixed(2)}`;
+
+      let myScore = parseScoreInput();
+      if (!myScore) {
+        myScore = band.expectedCutoff.score;
+        setScoreInput(myScore);
+      }
+      const liveRankRaw = Number($("myLiveRankInput").value);
+      const currentLiveRank = Number.isFinite(liveRankRaw) && liveRankRaw > 0 ? liveRankRaw : null;
+
+      const pred = state.engine.predictRankDistribution(myScore, {
+        platRank: tRank,
+        currentLiveRank,
+      });
+      state.lastPred = pred;
+
+      $("mySegBadge").textContent = pred.segment;
+      $("predMedianRank").textContent = `${fmtInt(pred.medianRank)}위`;
+      $("predOptRank").textContent = `${fmtInt(pred.optimisticRank)}위`;
+      $("predPesRank").textContent = `${fmtInt(pred.pessimisticRank)}위`;
+
+      const pct = pred.drownProb * 100;
+      $("drownLabel").textContent = `${fmtInt(tRank)}위 이탈(침수) 확률`;
+      $("drownPct").textContent = `${pct.toFixed(1)}%`;
+
+      const pill = $("statusPill");
+      pill.textContent = pred.status;
+      pill.className = "status-pill";
+      const fill = $("drownFill");
+      fill.style.width = `${Math.min(100, Math.max(2, pct))}%`;
+      if (pred.drownProb <= 0.15) {
+        pill.classList.add("status-safe");
+        fill.style.background = "var(--ok)";
+      } else if (pred.drownProb <= 0.4) {
+        pill.classList.add("status-lead");
+        fill.style.background = "var(--accent-sky)";
+      } else if (pred.drownProb <= 0.65) {
+        pill.classList.add("status-edge");
+        fill.style.background = "var(--warn)";
+      } else {
+        pill.classList.add("status-risk");
+        fill.style.background = "var(--danger)";
+      }
+
+      const gapPts = myScore - band.expectedCutoff.score;
+      const sps = state.engine.computeScorePerSecSum(pred.segment) || 1440;
+      const gapSec = gapPts / sps;
+      const sign = gapPts >= 0 ? "+" : "";
+      $("scoreGapText").textContent =
+        pred.segment === band.expectedCutoff.segment
+          ? `${sign}${gapSec.toFixed(1)}초 (${sign}${fmtInt(gapPts)}pt)`
+          : `${sign}${fmtInt(gapPts)}pt`;
+
+      const hintEl = $("highRankHint");
+      const needHighRankHint =
+        (tRank < 500 || pred.medianRank < 500) && !state.engine.calibrationSummary?.hasHighRankAnchor;
+      if (needHighRankHint) {
+        hintEl.style.display = "block";
+        hintEl.textContent =
+          "※ 500위 미만 최상위권은 시즌별 편차가 큽니다. 인게임 100위·300위 컷을 '직접 입력'에 추가하면 정확도와 신뢰구간이 크게 정밀해집니다.";
+      } else {
+        hintEl.style.display = "none";
+      }
+
+      if ($("chartSegSelect").value !== pred.segment && state.bundle.jp_curves[pred.segment]) {
+        $("chartSegSelect").value = pred.segment;
+      }
+
+      renderAnchorTable();
+      drawCurveChart();
+    }
+
+    function renderAnchorTable() {
+      const cs = state.engine.calibrationSummary;
+      const segEntries = Object.entries(cs.scaleBySeg || {});
+      $("scaleSummaryText").textContent =
+        cs.mode === "prior"
+          ? "전역 배수 x1.000 (사전 예측)"
+          : `전역 x${cs.globalScale.toFixed(3)} · 미관측 x${cs.defaultScale.toFixed(3)} | ` +
+            (segEntries.map(([k, v]) => `${k} x${v.toFixed(3)}`).join(", ") || "없음") +
+            (cs.hybridActive ? ` · D2-Fine CDF(${fmtInt(cs.liveCdfTotal)}명)` : "");
+
+      const tbody = $("anchorTableBody");
+      const anchors = state.engine.activeAnchors || [];
+      if (anchors.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);">사전 예측 모드 (적용된 스냅샷 없음)</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      for (const a of anchors) {
+        const seg = a.segment || state.engine.inferSegment(a.score);
+        const proj = state.engine.projectFinalLogRank(state.engine.hoursLeft, a.live_rank);
+        const impFinal = Math.exp(proj.logFinalRank);
+        const scale = state.engine.getLocalScale(a.score, seg);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><b>${seg}</b></td>
+          <td>${fmtInt(a.live_rank)}위</td>
+          <td>${fmtScore(a.score)}</td>
+          <td>약 ${fmtInt(impFinal)}위 (${proj.bandKey})</td>
+          <td>x${scale.toFixed(3)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function drawCurveChart() {
+      const canvas = $("curveCanvas");
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = Math.max(300, Math.floor(rect.width));
+      const H = Math.max(240, Math.floor(rect.height));
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      const seg = $("chartSegSelect").value;
+      const curve = state.bundle?.jp_curves?.[seg];
+      const segMeta = state.bundle?.segments?.[seg];
+      if (!curve || !segMeta) return;
+
+      const deltaS = state.engine.computeDeltaScore(seg, 0);
+      const pSum = state.engine.computeScorePerSecSum(seg) || 1440;
+      const fullMin = Math.max(segMeta.floor_score, Math.min(curve.min_score, curve.min_score + deltaS));
+      const fullMax = Math.min(segMeta.max_score, Math.max(curve.max_score, curve.max_score + Math.max(0, deltaS)) + 15 * pSum);
+      let sMin = fullMin;
+      let sMax = fullMax;
+
+      if (state.chartZoom && fullMax - fullMin > 20000) {
+        const myScNow = parseScoreInput();
+        const zoomMaxRank = Math.max(
+          state.targetRank * 1.65,
+          state.lastPred && state.lastPred.segment === seg ? state.lastPred.pessimisticRank * 1.35 : 0,
+          250
+        );
+        let foundLow = fullMin;
+        for (let i = 0; i <= 120; i++) {
+          const probe = fullMin + ((fullMax - fullMin) * i) / 120;
+          const d = state.engine.predictRankDistribution(probe, { platRank: state.targetRank, segment: seg });
+          if (d.medianRank <= zoomMaxRank) {
+            foundLow = probe;
+            break;
+          }
+        }
+        if (myScNow && state.lastPred && state.lastPred.segment === seg && myScNow >= fullMin && myScNow < foundLow) {
+          foundLow = myScNow;
+        }
+        const zSpan = Math.max(15000, fullMax - foundLow);
+        sMin = Math.max(fullMin, foundLow - zSpan * 0.12);
+      }
+      const span = Math.max(1000, sMax - sMin);
+
+      const N = 64;
+      const pts = [];
+      for (let i = 0; i <= N; i++) {
+        const sc = sMin + (span * i) / N;
+        const d = state.engine.predictRankDistribution(sc, { platRank: state.targetRank, segment: seg });
+        pts.push({ sc, med: d.medianRank, opt: d.optimisticRank, pes: d.pessimisticRank });
+      }
+
+      const yMaxRank = Math.max(
+        state.targetRank * 1.35,
+        Math.min(60000, Math.max(...pts.map((p) => p.med)) * 1.1)
+      );
+      const pad = { l: 54, r: 18, t: 18, b: 36 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const xOf = (sc) => pad.l + ((sc - sMin) / span) * plotW;
+      const yOf = (rk) => pad.t + (Math.min(rk, yMaxRank) / yMaxRank) * plotH;
+
+      ctx.strokeStyle = "#e6f1fb";
+      ctx.lineWidth = 1;
+      ctx.font = "11px sans-serif";
+      ctx.fillStyle = "#64748b";
+      for (let g = 0; g <= 4; g++) {
+        const rk = (yMaxRank * g) / 4;
+        const y = yOf(rk);
+        ctx.beginPath();
+        ctx.moveTo(pad.l, y);
+        ctx.lineTo(W - pad.r, y);
+        ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(rk < 1000 ? `${Math.round(rk)}` : `${(rk / 1000).toFixed(1)}k`, pad.l - 6, y + 4);
+      }
+
+      for (let g = 0; g <= 4; g++) {
+        const sc = sMin + (span * g) / 4;
+        const x = xOf(sc);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.t);
+        ctx.lineTo(x, H - pad.b);
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillText(span < 400000 ? `${(sc / 1e6).toFixed(3)}M` : `${(sc / 1e6).toFixed(2)}M`, x, H - pad.b + 16);
+      }
+
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const x = xOf(p.sc);
+        const y = yOf(p.opt);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      for (let i = pts.length - 1; i >= 0; i--) {
+        ctx.lineTo(xOf(pts[i].sc), yOf(pts[i].pes));
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        const x = xOf(p.sc);
+        const y = yOf(p.med);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      if (state.targetRank <= yMaxRank) {
+        const yt = yOf(state.targetRank);
+        ctx.save();
+        ctx.strokeStyle = "#f43f5e";
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, yt);
+        ctx.lineTo(W - pad.r, yt);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#e11d48";
+        ctx.textAlign = "left";
+        ctx.fillText(`목표 ${fmtInt(state.targetRank)}위`, pad.l + 6, yt - 5);
+      }
+
+      for (const a of state.engine.activeAnchors || []) {
+        const aSeg = a.segment || state.engine.inferSegment(a.score);
+        if (aSeg !== seg) continue;
+        if (a.score < sMin || a.score > sMax) continue;
+        const proj = state.engine.projectFinalLogRank(state.engine.hoursLeft, a.live_rank);
+        const imp = Math.exp(proj.logFinalRank);
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(xOf(a.score), yOf(imp), 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const myScore = parseScoreInput();
+      if (myScore && state.lastPred && state.lastPred.segment === seg && myScore >= sMin && myScore <= sMax) {
+        const xm = xOf(myScore);
+        const ym = yOf(state.lastPred.medianRank);
+        ctx.strokeStyle = "#ec4899";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(xm, pad.t);
+        ctx.lineTo(xm, H - pad.b);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ec4899";
+        ctx.beginPath();
+        ctx.arc(xm, ym, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+    }
+
+    function exportResultCardPng() {
+      if (!state.bundle || !state.lastPred || !state.cutoffBand) return;
+      const W = 1200;
+      const H = 630;
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#eef7ff";
+      ctx.fillRect(0, 0, W, H);
+
+      const grad = ctx.createLinearGradient(0, 0, W, 0);
+      grad.addColorStop(0, "#f472b6");
+      grad.addColorStop(1, "#38bdf8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, 96);
+
+      const r = state.bundle.raid;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 32px 'Malgun Gothic', sans-serif";
+      ctx.fillText(`${r.raid_key} · ${r.boss_name} (${r.terrain})`, 40, 56);
+      ctx.font = "600 18px 'Malgun Gothic', sans-serif";
+      ctx.fillText(`보정 기준: ${state.snapshotLabel}`, 40, 82);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(36, 122, W - 72, 464);
+      ctx.strokeStyle = "#b8d9f4";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 122, W - 72, 464);
+
+      const p = state.lastPred;
+      const b = state.cutoffBand;
+
+      ctx.fillStyle = "#52708a";
+      ctx.font = "700 20px 'Malgun Gothic', sans-serif";
+      ctx.fillText(`내 점수 (${p.segment})`, 70, 174);
+      ctx.fillStyle = "#0f2537";
+      ctx.font = "900 44px 'Malgun Gothic', sans-serif";
+      ctx.fillText(`${fmtScore(p.score)}점`, 70, 228);
+
+      ctx.fillStyle = "#52708a";
+      ctx.font = "700 20px 'Malgun Gothic', sans-serif";
+      ctx.fillText("예상 최종 등수 (80% 구간)", 70, 294);
+      ctx.fillStyle = "#0284c7";
+      ctx.font = "900 54px 'Malgun Gothic', sans-serif";
+      ctx.fillText(`${fmtInt(p.medianRank)}위`, 70, 358);
+      ctx.fillStyle = "#52708a";
+      ctx.font = "700 20px 'Malgun Gothic', sans-serif";
+      ctx.fillText(`낙관 ${fmtInt(p.optimisticRank)}위  ~  보수 ${fmtInt(p.pessimisticRank)}위`, 70, 394);
+
+      const pillColor =
+        p.drownProb <= 0.15 ? "#059669" : p.drownProb <= 0.4 ? "#0ea5e9" : p.drownProb <= 0.65 ? "#d97706" : "#e11d48";
+      ctx.fillStyle = pillColor;
+      ctx.fillRect(660, 152, 460, 62);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 28px 'Malgun Gothic', sans-serif";
+      ctx.fillText(`${p.status}  (침수 확률 ${(p.drownProb * 100).toFixed(1)}%)`, 684, 193);
+
+      const boxY = 442;
+      const boxes = [
+        ["낙관 컷 (10%)", b.optimisticCutoff],
+        [`기준 ${fmtInt(state.targetRank)}위 컷`, b.expectedCutoff],
+        ["안전 컷 (90%)", b.safeCutoff],
+      ];
+      boxes.forEach(([lbl, obj], idx) => {
+        const bx = 70 + idx * 360;
+        ctx.fillStyle = idx === 1 ? "#eff8ff" : "#f8fbff";
+        ctx.fillRect(bx, boxY, 336, 110);
+        ctx.strokeStyle = idx === 1 ? "#0ea5e9" : "#c9e1f6";
+        ctx.lineWidth = idx === 1 ? 3 : 1.5;
+        ctx.strokeRect(bx, boxY, 336, 110);
+
+        ctx.fillStyle = "#52708a";
+        ctx.font = "700 17px 'Malgun Gothic', sans-serif";
+        ctx.fillText(lbl, bx + 18, boxY + 32);
+        ctx.fillStyle = "#0f2537";
+        ctx.font = "800 30px 'Malgun Gothic', sans-serif";
+        ctx.fillText(fmtScore(obj.score), bx + 18, boxY + 72);
+        ctx.fillStyle = "#0369a1";
+        ctx.font = "700 16px 'Malgun Gothic', sans-serif";
+        ctx.fillText(obj.segment, bx + 18, boxY + 96);
+      });
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 15px 'Malgun Gothic', sans-serif";
+      ctx.fillText("ba-raid-predictor · Hierarchical Segment EB Engine", 40, 612);
+
+      const link = document.createElement("a");
+      link.download = `${r.raid_key}_prediction_${Math.round(p.score)}.png`;
+      link.href = c.toDataURL("image/png");
+      link.click();
+    }
+
+    $("seasonSelect").addEventListener("change", (e) => selectSeason(e.target.value));
+    $("snapshotSelect").addEventListener("change", applySelectedSnapshot);
+    $("targetRankInput").addEventListener("change", renderAll);
+    $("myScoreInput").addEventListener("input", renderAll);
+    $("myLiveRankInput").addEventListener("input", renderAll);
+    $("chartSegSelect").addEventListener("change", drawCurveChart);
+    $("btnZoomChart").addEventListener("click", () => {
+      state.chartZoom = !state.chartZoom;
+      $("btnZoomChart").textContent = state.chartZoom ? "경쟁 구간 확대: ON" : "경쟁 구간 확대: OFF";
+      drawCurveChart();
+    });
+    $("btnExportPng").addEventListener("click", exportResultCardPng);
+
+    document.querySelectorAll(".target-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("targetRankInput").value = btn.dataset.rank;
+        renderAll();
+      });
+    });
+
+    $("btnFillOpt").addEventListener("click", () => {
+      if (state.cutoffBand) { setScoreInput(state.cutoffBand.optimisticCutoff.score); renderAll(); }
+    });
+    $("btnFillExp").addEventListener("click", () => {
+      if (state.cutoffBand) { setScoreInput(state.cutoffBand.expectedCutoff.score); renderAll(); }
+    });
+    $("btnFillSafe").addEventListener("click", () => {
+      if (state.cutoffBand) { setScoreInput(state.cutoffBand.safeCutoff.score); renderAll(); }
+    });
+    $("btnDeltaPlus").addEventListener("click", () => {
+      const sc = parseScoreInput();
+      if (!sc || !state.engine) return;
+      const seg = state.engine.inferSegment(sc);
+      const sps = state.engine.computeScorePerSecSum(seg) || 1440;
+      setScoreInput(sc + 5 * sps);
+      renderAll();
+    });
+    $("btnDeltaMinus").addEventListener("click", () => {
+      const sc = parseScoreInput();
+      if (!sc || !state.engine) return;
+      const seg = state.engine.inferSegment(sc);
+      const sps = state.engine.computeScorePerSecSum(seg) || 1440;
+      setScoreInput(Math.max(0, sc - 5 * sps));
+      renderAll();
+    });
+
+    $("btnToggleCustom").addEventListener("click", () => {
+      const ed = $("customEditor");
+      ed.classList.toggle("open");
+      if (ed.classList.contains("open") && $("customAnchorList").children.length === 0) {
+        addCustomAnchorRow(12000, state.cutoffBand ? Math.round(state.cutoffBand.expectedCutoff.score) : "");
+      }
+    });
+    $("btnAddAnchor").addEventListener("click", () => addCustomAnchorRow());
+    $("btnApplyCustom").addEventListener("click", applyCustomCalibration);
+    $("btnResetPrior").addEventListener("click", () => {
+      $("snapshotSelect").value = "prior";
+      applySelectedSnapshot();
+    });
+    window.addEventListener("resize", drawCurveChart);
+
+    loadIndex().catch((err) => showError(`초기화 오류: ${err.message}`));
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ba-raid-predictor.local/schemas/bosses.schema.json",
+  "title": "Blue Archive Raid Boss Master",
+  "type": "object",
+  "required": ["schema_version", "bosses"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "bosses": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name_kr", "time_limit_sec", "default_tiers"],
+        "additionalProperties": false,
+        "properties": {
+          "name_kr": { "type": "string", "minLength": 1 },
+          "name_jp": { "type": "string" },
+          "time_limit_sec": { "type": "integer", "enum": [180, 240, 270] },
+          "default_tiers": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "enum": ["Lunatic", "Torment", "Insane", "Extreme", "Hardcore", "VeryHard", "Hard", "Normal"]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "required": ["floor_score", "score_per_sec", "max_score"],
+              "additionalProperties": false,
+              "properties": {
+                "floor_score": { "type": "number", "minimum": 0 },
+                "score_per_sec": { "type": "number", "exclusiveMinimum": 0 },
+                "max_score": { "type": "number", "exclusiveMinimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

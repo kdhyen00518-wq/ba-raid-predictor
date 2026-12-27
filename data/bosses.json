@@ -1,0 +1,663 @@
+{
+  "schema_version": "1.0.0",
+  "bosses": {
+    "binah": {
+      "name_kr": "비나",
+      "time_limit_sec": 180,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 43235000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 53603000.0
+        },
+        "Torment": {
+          "floor_score": 31076000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 39716000.0
+        },
+        "Insane": {
+          "floor_score": 19249600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 26161600.0
+        },
+        "Extreme": {
+          "floor_score": 9392000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 14576000.0
+        },
+        "Hardcore": {
+          "floor_score": 3832000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7288000.0
+        },
+        "VeryHard": {
+          "floor_score": 1916000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3644000.0
+        },
+        "Hard": {
+          "floor_score": 958000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1822000.0
+        },
+        "Normal": {
+          "floor_score": 479000.0,
+          "score_per_sec": 120.0,
+          "max_score": 911000.0
+        }
+      },
+      "name_jp": "ビナー"
+    },
+    "kaiten_fx_mk0": {
+      "name_kr": "카이텐저",
+      "time_limit_sec": 180,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 43235000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 53603000.0
+        },
+        "Torment": {
+          "floor_score": 31076000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 39716000.0
+        },
+        "Insane": {
+          "floor_score": 19249600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 26161600.0
+        },
+        "Extreme": {
+          "floor_score": 9392000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 14576000.0
+        },
+        "Hardcore": {
+          "floor_score": 3832000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7288000.0
+        },
+        "VeryHard": {
+          "floor_score": 1916000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3644000.0
+        },
+        "Hard": {
+          "floor_score": 958000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1822000.0
+        },
+        "Normal": {
+          "floor_score": 479000.0,
+          "score_per_sec": 120.0,
+          "max_score": 911000.0
+        }
+      },
+      "name_jp": "KAITEN FX Mk.0"
+    },
+    "chesed": {
+      "name_kr": "헤세드",
+      "time_limit_sec": 240,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44025000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 54393000.0
+        },
+        "Torment": {
+          "floor_score": 31708000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 40348000.0
+        },
+        "Insane": {
+          "floor_score": 21016600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 27928600.0
+        },
+        "Extreme": {
+          "floor_score": 10160000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15344000.0
+        },
+        "Hardcore": {
+          "floor_score": 4216000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7672000.0
+        },
+        "VeryHard": {
+          "floor_score": 2108000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3836000.0
+        },
+        "Hard": {
+          "floor_score": 1054000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1918000.0
+        },
+        "Normal": {
+          "floor_score": 527000.0,
+          "score_per_sec": 120.0,
+          "max_score": 959000.0
+        }
+      },
+      "name_jp": "ケセド"
+    },
+    "shirokuro": {
+      "name_kr": "시로 & 쿠로",
+      "time_limit_sec": 240,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44025000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 54393000.0
+        },
+        "Torment": {
+          "floor_score": 31708000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 40348000.0
+        },
+        "Insane": {
+          "floor_score": 21016600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 27928600.0
+        },
+        "Extreme": {
+          "floor_score": 10160000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15344000.0
+        },
+        "Hardcore": {
+          "floor_score": 4216000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7672000.0
+        },
+        "VeryHard": {
+          "floor_score": 2108000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3836000.0
+        },
+        "Hard": {
+          "floor_score": 1054000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1918000.0
+        },
+        "Normal": {
+          "floor_score": 527000.0,
+          "score_per_sec": 120.0,
+          "max_score": 959000.0
+        }
+      },
+      "name_jp": "シロ＆クロ"
+    },
+    "hieronymus": {
+      "name_kr": "예로니무스",
+      "time_limit_sec": 240,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44025000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 54393000.0
+        },
+        "Torment": {
+          "floor_score": 31708000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 40348000.0
+        },
+        "Insane": {
+          "floor_score": 21016600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 27928600.0
+        },
+        "Extreme": {
+          "floor_score": 10160000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15344000.0
+        },
+        "Hardcore": {
+          "floor_score": 4216000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7672000.0
+        },
+        "VeryHard": {
+          "floor_score": 2108000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3836000.0
+        },
+        "Hard": {
+          "floor_score": 1054000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1918000.0
+        },
+        "Normal": {
+          "floor_score": 527000.0,
+          "score_per_sec": 120.0,
+          "max_score": 959000.0
+        }
+      },
+      "name_jp": "ヒエロニムス"
+    },
+    "perorodzilla": {
+      "name_kr": "페로로지라",
+      "time_limit_sec": 240,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44025000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 54393000.0
+        },
+        "Torment": {
+          "floor_score": 31708000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 40348000.0
+        },
+        "Insane": {
+          "floor_score": 21016600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 27928600.0
+        },
+        "Extreme": {
+          "floor_score": 10160000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15344000.0
+        },
+        "Hardcore": {
+          "floor_score": 4216000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7672000.0
+        },
+        "VeryHard": {
+          "floor_score": 2108000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3836000.0
+        },
+        "Hard": {
+          "floor_score": 1054000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1918000.0
+        },
+        "Normal": {
+          "floor_score": 527000.0,
+          "score_per_sec": 120.0,
+          "max_score": 959000.0
+        }
+      },
+      "name_jp": "ペロロジラ"
+    },
+    "hod": {
+      "name_kr": "호드",
+      "time_limit_sec": 240,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44025000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 54393000.0
+        },
+        "Torment": {
+          "floor_score": 31708000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 40348000.0
+        },
+        "Insane": {
+          "floor_score": 21016600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 27928600.0
+        },
+        "Extreme": {
+          "floor_score": 10160000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15344000.0
+        },
+        "Hardcore": {
+          "floor_score": 4216000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7672000.0
+        },
+        "VeryHard": {
+          "floor_score": 2108000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3836000.0
+        },
+        "Hard": {
+          "floor_score": 1054000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1918000.0
+        },
+        "Normal": {
+          "floor_score": 527000.0,
+          "score_per_sec": 120.0,
+          "max_score": 959000.0
+        }
+      },
+      "name_jp": "ホド"
+    },
+    "goz": {
+      "name_kr": "고즈",
+      "time_limit_sec": 240,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44025000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 54393000.0
+        },
+        "Torment": {
+          "floor_score": 31708000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 40348000.0
+        },
+        "Insane": {
+          "floor_score": 21016600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 27928600.0
+        },
+        "Extreme": {
+          "floor_score": 10160000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15344000.0
+        },
+        "Hardcore": {
+          "floor_score": 4216000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7672000.0
+        },
+        "VeryHard": {
+          "floor_score": 2108000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3836000.0
+        },
+        "Hard": {
+          "floor_score": 1054000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1918000.0
+        },
+        "Normal": {
+          "floor_score": 527000.0,
+          "score_per_sec": 120.0,
+          "max_score": 959000.0
+        }
+      },
+      "name_jp": "ゴズ"
+    },
+    "gregorius": {
+      "name_kr": "그레고리오",
+      "time_limit_sec": 240,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44025000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 54393000.0
+        },
+        "Torment": {
+          "floor_score": 31708000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 40348000.0
+        },
+        "Insane": {
+          "floor_score": 21016600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 27928600.0
+        },
+        "Extreme": {
+          "floor_score": 10160000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15344000.0
+        },
+        "Hardcore": {
+          "floor_score": 4216000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7672000.0
+        },
+        "VeryHard": {
+          "floor_score": 2108000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3836000.0
+        },
+        "Hard": {
+          "floor_score": 1054000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1918000.0
+        },
+        "Normal": {
+          "floor_score": 527000.0,
+          "score_per_sec": 120.0,
+          "max_score": 959000.0
+        }
+      },
+      "name_jp": "グレゴリオ"
+    },
+    "hovercraft": {
+      "name_kr": "호버크래프트",
+      "time_limit_sec": 240,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44025000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 54393000.0
+        },
+        "Torment": {
+          "floor_score": 31708000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 40348000.0
+        },
+        "Insane": {
+          "floor_score": 21016600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 27928600.0
+        },
+        "Extreme": {
+          "floor_score": 10160000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15344000.0
+        },
+        "Hardcore": {
+          "floor_score": 4216000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7672000.0
+        },
+        "VeryHard": {
+          "floor_score": 2108000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3836000.0
+        },
+        "Hard": {
+          "floor_score": 1054000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1918000.0
+        },
+        "Normal": {
+          "floor_score": 527000.0,
+          "score_per_sec": 120.0,
+          "max_score": 959000.0
+        }
+      },
+      "name_jp": "ホバークラフト"
+    },
+    "kurokage": {
+      "name_kr": "묘귀 쿠로카게",
+      "time_limit_sec": 240,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44025000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 54393000.0
+        },
+        "Torment": {
+          "floor_score": 31708000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 40348000.0
+        },
+        "Insane": {
+          "floor_score": 21016600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 27928600.0
+        },
+        "Extreme": {
+          "floor_score": 10160000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15344000.0
+        },
+        "Hardcore": {
+          "floor_score": 4216000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7672000.0
+        },
+        "VeryHard": {
+          "floor_score": 2108000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3836000.0
+        },
+        "Hard": {
+          "floor_score": 1054000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1918000.0
+        },
+        "Normal": {
+          "floor_score": 527000.0,
+          "score_per_sec": 120.0,
+          "max_score": 959000.0
+        }
+      },
+      "name_jp": "妙鬼クロカゲ"
+    },
+    "geburah": {
+      "name_kr": "게부라",
+      "time_limit_sec": 240,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44025000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 54393000.0
+        },
+        "Torment": {
+          "floor_score": 31708000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 40348000.0
+        },
+        "Insane": {
+          "floor_score": 21016600.0,
+          "score_per_sec": 1920.0,
+          "max_score": 27928600.0
+        },
+        "Extreme": {
+          "floor_score": 10160000.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15344000.0
+        },
+        "Hardcore": {
+          "floor_score": 4216000.0,
+          "score_per_sec": 960.0,
+          "max_score": 7672000.0
+        },
+        "VeryHard": {
+          "floor_score": 2108000.0,
+          "score_per_sec": 480.0,
+          "max_score": 3836000.0
+        },
+        "Hard": {
+          "floor_score": 1054000.0,
+          "score_per_sec": 240.0,
+          "max_score": 1918000.0
+        },
+        "Normal": {
+          "floor_score": 527000.0,
+          "score_per_sec": 120.0,
+          "max_score": 959000.0
+        }
+      },
+      "name_jp": "ゲブラ"
+    },
+    "yesod": {
+      "name_kr": "예소드",
+      "time_limit_sec": 270,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44664000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 55032000.0
+        },
+        "Torment": {
+          "floor_score": 32502000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 41142000.0
+        },
+        "Insane": {
+          "floor_score": 21741016.0,
+          "score_per_sec": 1920.0,
+          "max_score": 28653016.0
+        },
+        "Extreme": {
+          "floor_score": 10578880.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15762880.0
+        },
+        "Hardcore": {
+          "floor_score": 4437600.0,
+          "score_per_sec": 960.0,
+          "max_score": 7893600.0
+        },
+        "VeryHard": {
+          "floor_score": 2218800.0,
+          "score_per_sec": 480.0,
+          "max_score": 3946800.0
+        },
+        "Hard": {
+          "floor_score": 1109400.0,
+          "score_per_sec": 240.0,
+          "max_score": 1973400.0
+        },
+        "Normal": {
+          "floor_score": 554700.0,
+          "score_per_sec": 120.0,
+          "max_score": 986700.0
+        }
+      },
+      "name_jp": "イェソド"
+    },
+    "drum_can_crab": {
+      "name_kr": "드럼통 게",
+      "time_limit_sec": 270,
+      "default_tiers": {
+        "Lunatic": {
+          "floor_score": 44664000.0,
+          "score_per_sec": 2880.0,
+          "max_score": 55032000.0
+        },
+        "Torment": {
+          "floor_score": 32502000.0,
+          "score_per_sec": 2400.0,
+          "max_score": 41142000.0
+        },
+        "Insane": {
+          "floor_score": 21741016.0,
+          "score_per_sec": 1920.0,
+          "max_score": 28653016.0
+        },
+        "Extreme": {
+          "floor_score": 10578880.0,
+          "score_per_sec": 1440.0,
+          "max_score": 15762880.0
+        },
+        "Hardcore": {
+          "floor_score": 4437600.0,
+          "score_per_sec": 960.0,
+          "max_score": 7893600.0
+        },
+        "VeryHard": {
+          "floor_score": 2218800.0,
+          "score_per_sec": 480.0,
+          "max_score": 3946800.0
+        },
+        "Hard": {
+          "floor_score": 1109400.0,
+          "score_per_sec": 240.0,
+          "max_score": 1973400.0
+        },
+        "Normal": {
+          "floor_score": 554700.0,
+          "score_per_sec": 120.0,
+          "max_score": 986700.0
+        }
+      },
+      "name_jp": "ドラム缶ガニ"
+    }
+  }
+}

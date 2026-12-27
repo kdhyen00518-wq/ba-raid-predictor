@@ -1,0 +1,182 @@
+{
+  "bundle_version": "2.0.0",
+  "generated_at": "2026-12-28T04:31:09+09:00",
+  "raids": [
+    {
+      "raid_key": "GA_037",
+      "mode": "GA",
+      "season_id": 37,
+      "boss_name": "시로 & 쿠로",
+      "armor_signature": "T:경장갑+특수장갑",
+      "terrain": "시가",
+      "kr_status": "upcoming",
+      "bundle_path": "raids/GA_037.json",
+      "has_live_snapshot": false
+    },
+    {
+      "raid_key": "GA_036",
+      "mode": "GA",
+      "season_id": 36,
+      "boss_name": "비나",
+      "armor_signature": "T:경장갑+중장갑",
+      "terrain": "야외",
+      "kr_status": "finished",
+      "bundle_path": "raids/GA_036.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "GA_035",
+      "mode": "GA",
+      "season_id": 35,
+      "boss_name": "호드",
+      "armor_signature": "T:중장갑+탄력장갑",
+      "terrain": "실내",
+      "kr_status": "finished",
+      "bundle_path": "raids/GA_035.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "GA_034",
+      "mode": "GA",
+      "season_id": 34,
+      "boss_name": "호버크래프트",
+      "armor_signature": "T:특수장갑+탄력장갑",
+      "terrain": "야외",
+      "kr_status": "finished",
+      "bundle_path": "raids/GA_034.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "GA_033",
+      "mode": "GA",
+      "season_id": 33,
+      "boss_name": "묘귀 쿠로카게",
+      "armor_signature": "T:경장갑+특수장갑",
+      "terrain": "시가",
+      "kr_status": "finished",
+      "bundle_path": "raids/GA_033.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "GA_032",
+      "mode": "GA",
+      "season_id": 32,
+      "boss_name": "페로로지라",
+      "armor_signature": "T:중장갑+특수장갑",
+      "terrain": "야외",
+      "kr_status": "finished",
+      "bundle_path": "raids/GA_032.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "GA_031",
+      "mode": "GA",
+      "season_id": 31,
+      "boss_name": "예로니무스",
+      "armor_signature": "T:중장갑+특수장갑",
+      "terrain": "시가",
+      "kr_status": "finished",
+      "bundle_path": "raids/GA_031.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "TA_090",
+      "mode": "TA",
+      "season_id": 90,
+      "boss_name": "드럼통 게",
+      "armor_signature": "기본",
+      "terrain": "시가",
+      "kr_status": "upcoming",
+      "bundle_path": "raids/TA_090.json",
+      "has_live_snapshot": false
+    },
+    {
+      "raid_key": "TA_089",
+      "mode": "TA",
+      "season_id": 89,
+      "boss_name": "페로로지라",
+      "armor_signature": "기본",
+      "terrain": "실내",
+      "kr_status": "finished",
+      "bundle_path": "raids/TA_089.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "TA_088",
+      "mode": "TA",
+      "season_id": 88,
+      "boss_name": "예로니무스",
+      "armor_signature": "기본",
+      "terrain": "시가",
+      "kr_status": "finished",
+      "bundle_path": "raids/TA_088.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "TA_087",
+      "mode": "TA",
+      "season_id": 87,
+      "boss_name": "그레고리오",
+      "armor_signature": "기본",
+      "terrain": "실내",
+      "kr_status": "finished",
+      "bundle_path": "raids/TA_087.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "TA_086",
+      "mode": "TA",
+      "season_id": 86,
+      "boss_name": "드럼통 게",
+      "armor_signature": "기본",
+      "terrain": "시가",
+      "kr_status": "finished",
+      "bundle_path": "raids/TA_086.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "TA_085",
+      "mode": "TA",
+      "season_id": 85,
+      "boss_name": "카이텐저",
+      "armor_signature": "기본",
+      "terrain": "시가",
+      "kr_status": "finished",
+      "bundle_path": "raids/TA_085.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "TA_084",
+      "mode": "TA",
+      "season_id": 84,
+      "boss_name": "고즈",
+      "armor_signature": "기본",
+      "terrain": "야외",
+      "kr_status": "finished",
+      "bundle_path": "raids/TA_084.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "TA_083",
+      "mode": "TA",
+      "season_id": 83,
+      "boss_name": "비나",
+      "armor_signature": "기본",
+      "terrain": "야외",
+      "kr_status": "finished",
+      "bundle_path": "raids/TA_083.json",
+      "has_live_snapshot": true
+    },
+    {
+      "raid_key": "TA_082",
+      "mode": "TA",
+      "season_id": 82,
+      "boss_name": "호버크래프트",
+      "armor_signature": "기본",
+      "terrain": "야외",
+      "kr_status": "finished",
+      "bundle_path": "raids/TA_082.json",
+      "has_live_snapshot": true
+    }
+  ]
+}

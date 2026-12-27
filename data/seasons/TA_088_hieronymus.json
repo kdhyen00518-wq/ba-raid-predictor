@@ -1,0 +1,1100 @@
+{
+  "schema_version": "1.0.0",
+  "raid_key": "TA_088",
+  "season_id": 88,
+  "mode": "TA",
+  "boss_id": "hieronymus",
+  "terrain": "시가",
+  "armor_signature": "기본",
+  "armor_config": {
+    "기본": "Lunatic"
+  },
+  "is_legacy_rules": false,
+  "schedule": {
+    "kr_status": "finished",
+    "jp_start": "2026-08-05",
+    "jp_end": "2026-08-12",
+    "kr_start": "2026-11-17",
+    "kr_end": "2026-11-24"
+  },
+  "segments": {
+    "Lunatic": {
+      "tier_counts": {
+        "Lunatic": 1
+      }
+    },
+    "Torment": {
+      "tier_counts": {
+        "Torment": 1
+      }
+    },
+    "Insane": {
+      "tier_counts": {
+        "Insane": 1
+      }
+    },
+    "Extreme": {
+      "tier_counts": {
+        "Extreme": 1
+      }
+    },
+    "Hardcore": {
+      "tier_counts": {
+        "Hardcore": 1
+      }
+    },
+    "VeryHard": {
+      "tier_counts": {
+        "VeryHard": 1
+      }
+    },
+    "Hard": {
+      "tier_counts": {
+        "Hard": 1
+      }
+    },
+    "Normal": {
+      "tier_counts": {
+        "Normal": 1
+      }
+    }
+  },
+  "rankings": {
+    "jp": [
+      {
+        "segment": "Lunatic",
+        "score": 52905096.0,
+        "rank": 1
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52825320.0,
+        "rank": 3
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52778760.0,
+        "rank": 4
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52667784.0,
+        "rank": 6
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52635721.0,
+        "rank": 17
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52604810.0,
+        "rank": 24
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52580330.0,
+        "rank": 37
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52547496.0,
+        "rank": 58
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52522535.0,
+        "rank": 66
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52493447.0,
+        "rank": 75
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52465030.0,
+        "rank": 89
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52432391.0,
+        "rank": 101
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52404167.0,
+        "rank": 113
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52384390.0,
+        "rank": 122
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52346664.0,
+        "rank": 145
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52319688.0,
+        "rank": 199
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52268904.0,
+        "rank": 210
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52208905.0,
+        "rank": 219
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52149960.0,
+        "rank": 232
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52089480.0,
+        "rank": 251
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52059721.0,
+        "rank": 264
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52035912.0,
+        "rank": 283
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52001928.0,
+        "rank": 306
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51973802.0,
+        "rank": 322
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51942312.0,
+        "rank": 349
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51918601.0,
+        "rank": 368
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51887785.0,
+        "rank": 396
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51856008.0,
+        "rank": 430
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51827112.0,
+        "rank": 452
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51770281.0,
+        "rank": 499
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51740617.0,
+        "rank": 562
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51712103.0,
+        "rank": 591
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51683208.0,
+        "rank": 631
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51655752.0,
+        "rank": 682
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51629447.0,
+        "rank": 800
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51452905.0,
+        "rank": 850
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51366217.0,
+        "rank": 890
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51309288.0,
+        "rank": 935
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51224233.0,
+        "rank": 982
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51203976.0,
+        "rank": 1000
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51137736.0,
+        "rank": 1034
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51021000.0,
+        "rank": 1098
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50963784.0,
+        "rank": 1154
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50880840.0,
+        "rank": 1208
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50679625.0,
+        "rank": 1270
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50473417.0,
+        "rank": 1341
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50273064.0,
+        "rank": 1420
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50045544.0,
+        "rank": 1487
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49639271.0,
+        "rank": 1557
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49236745.0,
+        "rank": 1630
+      },
+      {
+        "segment": "Lunatic",
+        "score": 48531623.0,
+        "rank": 1706
+      },
+      {
+        "segment": "Lunatic",
+        "score": 45978794.0,
+        "rank": 1757
+      },
+      {
+        "segment": "Torment",
+        "score": 40106881.0,
+        "rank": 1758
+      },
+      {
+        "segment": "Torment",
+        "score": 40094881.0,
+        "rank": 2000
+      },
+      {
+        "segment": "Torment",
+        "score": 40086241.0,
+        "rank": 4000
+      },
+      {
+        "segment": "Torment",
+        "score": 40085761.0,
+        "rank": 8000
+      },
+      {
+        "segment": "Torment",
+        "score": 40082080.0,
+        "rank": 20000
+      },
+      {
+        "segment": "Torment",
+        "score": 40081681.0,
+        "rank": 20807
+      },
+      {
+        "segment": "Torment",
+        "score": 40057681.0,
+        "rank": 23021
+      },
+      {
+        "segment": "Torment",
+        "score": 40009681.0,
+        "rank": 25654
+      },
+      {
+        "segment": "Torment",
+        "score": 39985681.0,
+        "rank": 28169
+      },
+      {
+        "segment": "Torment",
+        "score": 39961681.0,
+        "rank": 30180
+      },
+      {
+        "segment": "Torment",
+        "score": 39937679.0,
+        "rank": 32130
+      },
+      {
+        "segment": "Torment",
+        "score": 39913679.0,
+        "rank": 34089
+      },
+      {
+        "segment": "Torment",
+        "score": 39889679.0,
+        "rank": 36305
+      },
+      {
+        "segment": "Torment",
+        "score": 39865679.0,
+        "rank": 41109
+      },
+      {
+        "segment": "Torment",
+        "score": 39841679.0,
+        "rank": 45650
+      },
+      {
+        "segment": "Torment",
+        "score": 39829600.0,
+        "rank": 50000
+      },
+      {
+        "segment": "Torment",
+        "score": 39817679.0,
+        "rank": 51342
+      },
+      {
+        "segment": "Torment",
+        "score": 39793679.0,
+        "rank": 53927
+      },
+      {
+        "segment": "Torment",
+        "score": 39625840.0,
+        "rank": 56531
+      },
+      {
+        "segment": "Torment",
+        "score": 39099200.0,
+        "rank": 59218
+      },
+      {
+        "segment": "Torment",
+        "score": 32437868.0,
+        "rank": 60065
+      },
+      {
+        "segment": "Insane",
+        "score": 27563776.0,
+        "rank": 120000
+      },
+      {
+        "segment": "Insane",
+        "score": 21111566.0,
+        "rank": 139899
+      },
+      {
+        "segment": "Extreme",
+        "score": 14990096.0,
+        "rank": 240000
+      },
+      {
+        "segment": "Extreme",
+        "score": 10192336.0,
+        "rank": 252744
+      },
+      {
+        "segment": "Hardcore",
+        "score": 5472496.0,
+        "rank": 338775
+      },
+      {
+        "segment": "VeryHard",
+        "score": 3236496.0,
+        "rank": 359990
+      },
+      {
+        "segment": "Hard",
+        "score": 1647424.0,
+        "rank": 379647
+      },
+      {
+        "segment": "Normal",
+        "score": 527000.0,
+        "rank": 387343
+      }
+    ],
+    "kr": [
+      {
+        "segment": "Lunatic",
+        "score": 52989097.0,
+        "rank": 1
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52939080.0,
+        "rank": 2
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52868520.0,
+        "rank": 16
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52855177.0,
+        "rank": 18
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52823880.0,
+        "rank": 19
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52782889.0,
+        "rank": 24
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52754953.0,
+        "rank": 26
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52720008.0,
+        "rank": 29
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52696489.0,
+        "rank": 33
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52662312.0,
+        "rank": 45
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52633610.0,
+        "rank": 50
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52612967.0,
+        "rank": 66
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52575912.0,
+        "rank": 79
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52550664.0,
+        "rank": 99
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52520231.0,
+        "rank": 117
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52494311.0,
+        "rank": 130
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52460712.0,
+        "rank": 151
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52436137.0,
+        "rank": 161
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52404167.0,
+        "rank": 177
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52378054.0,
+        "rank": 189
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52345417.0,
+        "rank": 226
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52319592.0,
+        "rank": 264
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52231272.0,
+        "rank": 279
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52174055.0,
+        "rank": 301
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52129417.0,
+        "rank": 318
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52058376.0,
+        "rank": 340
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52000969.0,
+        "rank": 364
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51942215.0,
+        "rank": 391
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51916297.0,
+        "rank": 415
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51884617.0,
+        "rank": 460
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51855912.0,
+        "rank": 502
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51827208.0,
+        "rank": 543
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51798215.0,
+        "rank": 596
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51769703.0,
+        "rank": 678
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51741479.0,
+        "rank": 766
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51714983.0,
+        "rank": 827
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51683208.0,
+        "rank": 891
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51654408.0,
+        "rank": 952
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51629159.0,
+        "rank": 1038
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51453769.0,
+        "rank": 1096
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51366696.0,
+        "rank": 1151
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51310152.0,
+        "rank": 1209
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51254088.0,
+        "rank": 1275
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51165672.0,
+        "rank": 1357
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51078215.0,
+        "rank": 1452
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50992679.0,
+        "rank": 1543
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50906762.0,
+        "rank": 1620
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50591112.0,
+        "rank": 1702
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50271817.0,
+        "rank": 1788
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49711176.0,
+        "rank": 1872
+      },
+      {
+        "segment": "Lunatic",
+        "score": 48000073.0,
+        "rank": 1960
+      },
+      {
+        "segment": "Lunatic",
+        "score": 47857608.0,
+        "rank": 1962
+      },
+      {
+        "segment": "Torment",
+        "score": 40106800.0,
+        "rank": 1963
+      },
+      {
+        "segment": "Torment",
+        "score": 40082560.0,
+        "rank": 12000
+      },
+      {
+        "segment": "Torment",
+        "score": 40081681.0,
+        "rank": 12832
+      },
+      {
+        "segment": "Torment",
+        "score": 40057681.0,
+        "rank": 13915
+      },
+      {
+        "segment": "Torment",
+        "score": 40033681.0,
+        "rank": 14740
+      },
+      {
+        "segment": "Torment",
+        "score": 40009681.0,
+        "rank": 15535
+      },
+      {
+        "segment": "Torment",
+        "score": 39961681.0,
+        "rank": 16455
+      },
+      {
+        "segment": "Torment",
+        "score": 39913679.0,
+        "rank": 17463
+      },
+      {
+        "segment": "Torment",
+        "score": 39865679.0,
+        "rank": 19060
+      },
+      {
+        "segment": "Torment",
+        "score": 39841679.0,
+        "rank": 20026
+      },
+      {
+        "segment": "Torment",
+        "score": 39817679.0,
+        "rank": 21119
+      },
+      {
+        "segment": "Torment",
+        "score": 39772079.0,
+        "rank": 23158
+      },
+      {
+        "segment": "Torment",
+        "score": 37075288.0,
+        "rank": 24250
+      },
+      {
+        "segment": "Torment",
+        "score": 35397846.0,
+        "rank": 24254
+      },
+      {
+        "segment": "Insane",
+        "score": 22262026.0,
+        "rank": 49059
+      },
+      {
+        "segment": "Extreme",
+        "score": 15198848.0,
+        "rank": 55000
+      },
+      {
+        "segment": "Extreme",
+        "score": 12082839.0,
+        "rank": 73020
+      },
+      {
+        "segment": "Hardcore",
+        "score": 6113409.0,
+        "rank": 89862
+      },
+      {
+        "segment": "VeryHard",
+        "score": 3303136.0,
+        "rank": 94778
+      },
+      {
+        "segment": "Hard",
+        "score": 1713552.0,
+        "rank": 98975
+      },
+      {
+        "segment": "Normal",
+        "score": 945324.0,
+        "rank": 100000
+      },
+      {
+        "segment": "Normal",
+        "score": 527000.0,
+        "rank": 101114
+      }
+    ]
+  },
+  "kr_progress_snapshots": [
+    {
+      "captured_at": "2026-11-18T03:40:00+09:00",
+      "hours_left": 144.32,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "Hardcore",
+          "score": 7632320.0,
+          "live_rank": 12000
+        },
+        {
+          "segment": "VeryHard",
+          "score": 3778144.0,
+          "live_rank": 55000
+        }
+      ]
+    },
+    {
+      "captured_at": "2026-11-19T03:40:00+09:00",
+      "hours_left": 120.32,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "Torment",
+          "score": 39990476.0,
+          "live_rank": 5000
+        },
+        {
+          "segment": "Torment",
+          "score": 39209999.0,
+          "live_rank": 12000
+        },
+        {
+          "segment": "Hardcore",
+          "score": 7626816.0,
+          "live_rank": 55000
+        }
+      ]
+    },
+    {
+      "captured_at": "2026-11-20T03:40:00+09:00",
+      "hours_left": 96.32,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "Lunatic",
+          "score": 51846703.0,
+          "live_rank": 100
+        },
+        {
+          "segment": "Torment",
+          "score": 39918533.0,
+          "live_rank": 10000
+        },
+        {
+          "segment": "Torment",
+          "score": 39863120.0,
+          "live_rank": 12000
+        },
+        {
+          "segment": "Extreme",
+          "score": 15106064.0,
+          "live_rank": 55000
+        }
+      ]
+    },
+    {
+      "captured_at": "2026-11-21T03:40:00+09:00",
+      "hours_left": 72.32,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "Lunatic",
+          "score": 52324573.0,
+          "live_rank": 100
+        },
+        {
+          "segment": "Lunatic",
+          "score": 51407376.0,
+          "live_rank": 500
+        },
+        {
+          "segment": "Torment",
+          "score": 40013034.0,
+          "live_rank": 10000
+        },
+        {
+          "segment": "Torment",
+          "score": 39924239.0,
+          "live_rank": 12000
+        },
+        {
+          "segment": "Extreme",
+          "score": 15145904.0,
+          "live_rank": 55000
+        }
+      ]
+    },
+    {
+      "captured_at": "2026-11-22T03:40:00+09:00",
+      "hours_left": 48.32,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "Lunatic",
+          "score": 52447963.0,
+          "live_rank": 100
+        },
+        {
+          "segment": "Lunatic",
+          "score": 51748762.0,
+          "live_rank": 500
+        },
+        {
+          "segment": "Torment",
+          "score": 40004161.0,
+          "live_rank": 12000
+        },
+        {
+          "segment": "Extreme",
+          "score": 15167312.0,
+          "live_rank": 55000
+        }
+      ]
+    },
+    {
+      "captured_at": "2026-11-23T03:40:00+09:00",
+      "hours_left": 24.32,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "Lunatic",
+          "score": 51800519.0,
+          "live_rank": 500
+        },
+        {
+          "segment": "Lunatic",
+          "score": 51361033.0,
+          "live_rank": 1000
+        },
+        {
+          "segment": "Torment",
+          "score": 40050160.0,
+          "live_rank": 12000
+        },
+        {
+          "segment": "Extreme",
+          "score": 15183968.0,
+          "live_rank": 55000
+        }
+      ]
+    },
+    {
+      "captured_at": "2026-11-23T16:00:00+09:00",
+      "hours_left": 11.98,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "Lunatic",
+          "score": 51809579.0,
+          "live_rank": 500
+        },
+        {
+          "segment": "Lunatic",
+          "score": 51409021.0,
+          "live_rank": 1000
+        },
+        {
+          "segment": "Torment",
+          "score": 40060880.0,
+          "live_rank": 12000
+        },
+        {
+          "segment": "Extreme",
+          "score": 15187280.0,
+          "live_rank": 55000
+        }
+      ]
+    },
+    {
+      "captured_at": "2026-11-23T22:00:00+09:00",
+      "hours_left": 5.98,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "Lunatic",
+          "score": 52526489.0,
+          "live_rank": 100
+        },
+        {
+          "segment": "Lunatic",
+          "score": 51824076.0,
+          "live_rank": 500
+        },
+        {
+          "segment": "Torment",
+          "score": 40080320.0,
+          "live_rank": 12000
+        },
+        {
+          "segment": "Extreme",
+          "score": 15191168.0,
+          "live_rank": 55000
+        }
+      ]
+    },
+    {
+      "captured_at": "2026-11-24T01:00:00+09:00",
+      "hours_left": 2.98,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "Lunatic",
+          "score": 52535677.0,
+          "live_rank": 100
+        },
+        {
+          "segment": "Lunatic",
+          "score": 51837795.0,
+          "live_rank": 500
+        },
+        {
+          "segment": "Torment",
+          "score": 40082161.0,
+          "live_rank": 12000
+        },
+        {
+          "segment": "Extreme",
+          "score": 15195200.0,
+          "live_rank": 55000
+        }
+      ]
+    },
+    {
+      "captured_at": "2026-11-24T03:00:00+09:00",
+      "hours_left": 0.98,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "Lunatic",
+          "score": 51847716.0,
+          "live_rank": 500
+        },
+        {
+          "segment": "Torment",
+          "score": 40082480.0,
+          "live_rank": 12000
+        },
+        {
+          "segment": "Extreme",
+          "score": 15197744.0,
+          "live_rank": 55000
+        }
+      ]
+    }
+  ]
+}

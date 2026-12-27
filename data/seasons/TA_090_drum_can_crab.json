@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0.0",
+  "raid_key": "TA_090",
+  "season_id": 90,
+  "mode": "TA",
+  "boss_id": "drum_can_crab",
+  "terrain": "시가",
+  "armor_signature": "기본",
+  "armor_config": {
+    "기본": "Lunatic"
+  },
+  "is_legacy_rules": false,
+  "schedule": {
+    "kr_status": "upcoming",
+    "jp_start": "2026-09-30",
+    "jp_end": "2026-10-07",
+    "kr_start": "2027-01-12",
+    "kr_end": "2027-01-19"
+  },
+  "segments": {
+    "Lunatic": {
+      "tier_counts": {
+        "Lunatic": 1
+      }
+    },
+    "Torment": {
+      "tier_counts": {
+        "Torment": 1
+      }
+    },
+    "Insane": {
+      "tier_counts": {
+        "Insane": 1
+      }
+    },
+    "Extreme": {
+      "tier_counts": {
+        "Extreme": 1
+      }
+    },
+    "Hardcore": {
+      "tier_counts": {
+        "Hardcore": 1
+      }
+    },
+    "Normal": {
+      "tier_counts": {
+        "Normal": 1
+      }
+    }
+  },
+  "rankings": {
+    "jp": [
+      {
+        "segment": "Lunatic",
+        "score": 52873152.0,
+        "rank": 1
+      },
+      {
+        "segment": "Lunatic",
+        "score": 48520510.0,
+        "rank": 822
+      },
+      {
+        "segment": "Torment",
+        "score": 40119201.0,
+        "rank": 1000
+      },
+      {
+        "segment": "Torment",
+        "score": 40063920.0,
+        "rank": 2000
+      },
+      {
+        "segment": "Torment",
+        "score": 40024480.0,
+        "rank": 3000
+      },
+      {
+        "segment": "Torment",
+        "score": 40003519.0,
+        "rank": 4000
+      },
+      {
+        "segment": "Torment",
+        "score": 39981600.0,
+        "rank": 5000
+      },
+      {
+        "segment": "Torment",
+        "score": 39960079.0,
+        "rank": 6000
+      },
+      {
+        "segment": "Torment",
+        "score": 39923680.0,
+        "rank": 7000
+      },
+      {
+        "segment": "Torment",
+        "score": 39884560.0,
+        "rank": 8000
+      },
+      {
+        "segment": "Torment",
+        "score": 39857841.0,
+        "rank": 9000
+      },
+      {
+        "segment": "Torment",
+        "score": 39776080.0,
+        "rank": 10000
+      },
+      {
+        "segment": "Torment",
+        "score": 39732559.0,
+        "rank": 11000
+      },
+      {
+        "segment": "Torment",
+        "score": 39693280.0,
+        "rank": 12000
+      },
+      {
+        "segment": "Torment",
+        "score": 39658161.0,
+        "rank": 13000
+      },
+      {
+        "segment": "Torment",
+        "score": 39629760.0,
+        "rank": 14000
+      },
+      {
+        "segment": "Torment",
+        "score": 39600321.0,
+        "rank": 15000
+      },
+      {
+        "segment": "Torment",
+        "score": 39568080.0,
+        "rank": 16000
+      },
+      {
+        "segment": "Torment",
+        "score": 39513040.0,
+        "rank": 17000
+      },
+      {
+        "segment": "Torment",
+        "score": 39472560.0,
+        "rank": 18000
+      },
+      {
+        "segment": "Torment",
+        "score": 39450640.0,
+        "rank": 19000
+      },
+      {
+        "segment": "Torment",
+        "score": 39366880.0,
+        "rank": 20000
+      },
+      {
+        "segment": "Torment",
+        "score": 39366878.0,
+        "rank": 20001
+      },
+      {
+        "segment": "Torment",
+        "score": 37214880.0,
+        "rank": 21069
+      },
+      {
+        "segment": "Insane",
+        "score": 27880857.0,
+        "rank": 30000
+      },
+      {
+        "segment": "Extreme",
+        "score": 15691696.0,
+        "rank": 50000
+      },
+      {
+        "segment": "Extreme",
+        "score": 15609616.0,
+        "rank": 100000
+      },
+      {
+        "segment": "Extreme",
+        "score": 15581200.0,
+        "rank": 120000
+      },
+      {
+        "segment": "Extreme",
+        "score": 15284080.0,
+        "rank": 200000
+      },
+      {
+        "segment": "Hardcore",
+        "score": 7759360.0,
+        "rank": 240000
+      },
+      {
+        "segment": "Normal",
+        "score": 554700.0,
+        "rank": 284374
+      }
+    ],
+    "kr": null
+  }
+}
