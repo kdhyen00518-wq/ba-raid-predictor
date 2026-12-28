@@ -345,6 +345,40 @@ def reconstruct_season_curve(
 
         hist_pts = thin_histogram_points(chosen)
 
+    # 4-b) score_distribute.json이 없는 시즌(예: S093)은 fine_curve.json을 폴백으로 사용
+    if not hist_pts:
+        fc = load_json(season_dir / "fine_curve.json")
+        if isinstance(fc, dict) and isinstance(fc.get("points"), list):
+            fc_by_rank: Dict[int, Tuple[int, str]] = {}
+            t1 = sorted(
+                [x for x in fc["points"] if str(x.get("source", "")).startswith("type1") and x.get("rank") and x.get("score")],
+                key=lambda x: int(x["rank"]),
+            )
+            def _fc_seg(row: Dict[str, Any], r: int, s: int) -> str:
+                hd = str(row.get("hard") or "").strip().upper()
+                if hd and hd in HARD_TO_SEGMENT:
+                    return HARD_TO_SEGMENT[hd]
+                return infer_ta_segment_from_score(s) if use_score_seg else infer_segment_by_bounds(r, bounds_sorted)
+
+            for row in t1:
+                r, s = int(row["rank"]), int(row["score"])
+                fc_by_rank[r] = (s, _fc_seg(row, r, s))
+            for row in fc["points"]:
+                if not row.get("rank") or not row.get("score"):
+                    continue
+                if str(row.get("source", "")).startswith("type1"):
+                    continue
+                r, s = int(row["rank"]), int(row["score"])
+                if r in fc_by_rank:
+                    continue
+                lo = [a for a in t1 if int(a["rank"]) < r]
+                hi = [a for a in t1 if int(a["rank"]) > r]
+                if (lo and s > int(lo[-1]["score"])) or (hi and s < int(hi[0]["score"])):
+                    continue
+                fc_by_rank[r] = (s, _fc_seg(row, r, s))
+            hist_pts = [(r, sc, sg) for r, (sc, sg) in sorted(fc_by_rank.items())]
+            hist_err_info = {"edge": "fine_curve_fallback", "mae_pts": 0.0, "n_check": len(hist_pts)}
+
     # 5) 실측 앵커 우선 병합 + 엄격 단조 비증가 필터
     # 먼저 실측 앵커 자체를 등수 오름차순으로 정렬해 단조성 확보
     sorted_anchors = sorted(exact_anchors.items(), key=lambda x: x[0])
