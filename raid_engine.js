@@ -213,6 +213,7 @@ export class RaidPredictionEngine {
     this.defaultLogScale = 0;
     this.segVarPost = {};
     this.defaultVarPost = sp * sp;
+    this.priorBaseVar = this.defaultVarPost;
     this.segObsMeta = {};
     this.segLocalNodes = {};
     this.activeLiveCdf = null;
@@ -255,9 +256,9 @@ export class RaidPredictionEngine {
 
   /** 3,000? ?? ????? ??? ?? ?? (3,000? ??? 0?? ?? ?? ???) */
   _highRankExtraStd(priorLogR) {
-    const refLog = Math.log(3000.0);
+    const refLog = Math.log(9000.0);
     if (priorLogR >= refLog) return 0.0;
-    return 0.16 * (refLog - priorLogR);
+    return 0.115 * (refLog - priorLogR);
   }
 
   /** ???? ? priorLogR ????? ?? ???? ? ?? ?? ?? */
@@ -296,16 +297,27 @@ export class RaidPredictionEngine {
       }
     }
 
+    let effBaseVar = baseVar;
+    const priorVar = this.priorBaseVar ?? baseVar;
+    const hasLiveAnchors = (this.activeAnchors?.length || 0) > 0;
+    const rho = Number.isFinite(dMin) ? Math.exp(-0.5 * Math.pow(dMin / 0.60, 2)) : 0.0;
+
+    if (hasLiveAnchors) {
+      effBaseVar = baseVar + (1.0 - rho * rho) * Math.max(0, priorVar - baseVar);
+      if (!this.activeLiveCdf && (!Number.isFinite(dMin) || dMin > 0.25)) {
+        effBaseVar += 0.11 * 0.11 * (1.0 - rho * rho);
+      }
+    }
+
     const extraStd = this._highRankExtraStd(priorLogR);
     let extraVar = extraStd * extraStd;
     if (extraVar > 0 && Number.isFinite(dMin)) {
-      const corr = Math.exp(-0.5 * Math.pow(dMin / 1.0, 2));
-      extraVar = extraVar * (1.0 - 0.96 * corr);
+      extraVar = extraVar * (1.0 - 0.96 * rho);
     }
 
     const mu = Math.max(0, priorLogR + logScale);
     const sn = this.model.shape_noise ?? 0.035;
-    const sigma = Math.sqrt(Math.max(0, baseVar + extraVar) + sn * sn);
+    const sigma = Math.sqrt(Math.max(0, effBaseVar + extraVar) + sn * sn);
     return { mu, sigma, logScale };
   }
 
