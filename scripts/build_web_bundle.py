@@ -967,7 +967,23 @@ def build_d2_fine_growth_table(
             if np.any(np.isfinite(arr)):
                 per_snap.append((h_left, arr, qws))
         if per_snap:
-            season_snap_growth.append((sid, per_snap))
+            # 근마감(h<=1.5h)에서 정적 디비닝/버킷 오차로 비물리적 점프(>0.15, 약 1.16배 초과)가
+            # 발생한 그리드 구간은 해당 시즌 전 시점에서 마스킹하여 growth table 오염 차단
+            if per_snap[0][0] <= 1.5:
+                end_arr = per_snap[0][1]
+                bad_g = np.isfinite(end_arr) & (end_arr > 0.15)
+                if np.any(bad_g):
+                    cleaned = []
+                    for h_s, a_s, q_s in per_snap:
+                        a_c = a_s.copy()
+                        q_c = q_s.copy()
+                        a_c[bad_g] = np.nan
+                        q_c[bad_g] = 0.0
+                        if np.any(np.isfinite(a_c)):
+                            cleaned.append((h_s, a_c, q_c))
+                    per_snap = cleaned
+            if per_snap:
+                season_snap_growth.append((sid, per_snap))
 
     if not season_snap_growth:
         return None
@@ -1063,6 +1079,12 @@ def build_d2_fine_growth_table(
         proj_log = _pava_nondecreasing(D2_FINE_LOG_RANKS + raw_mean)
         mean_grid[hi, :] = np.maximum(0.0, proj_log - D2_FINE_LOG_RANKS)
         sigma_grid[hi, :] = np.clip(raw_sig, 0.025, 0.85)
+
+    # 남은 시간(h) 축 단조 비감소 보정 (마감에 가까워질수록 잔여 성장률·σ 역전 방지)
+    for g in range(n_g):
+        if n_h > 2:
+            mean_grid[1:, g] = np.maximum(0.0, _pava_nondecreasing(mean_grid[1:, g]))
+            sigma_grid[1:, g] = np.clip(_pava_nondecreasing(sigma_grid[1:, g]), 0.025, 0.85)
 
     return {
         "version": "d2_fine_m3_tight_v2.1",

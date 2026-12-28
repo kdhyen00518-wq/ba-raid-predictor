@@ -471,6 +471,7 @@ export class RaidPredictionEngine {
     const primary = [];
     const fallback = [];
     const highRankExtras = [];
+    const lowRankExtras = [];
 
     for (const a of anchors) {
       const lr = Number(a.live_rank);
@@ -485,6 +486,8 @@ export class RaidPredictionEngine {
         fallback.push(item);
         if (lr < minLiveRank) {
           highRankExtras.push(item);
+        } else if (lr > maxLiveRank && lr <= 120000) {
+          lowRankExtras.push(item);
         }
       }
     }
@@ -559,6 +562,34 @@ export class RaidPredictionEngine {
       }
     }
 
+    // 20,000위 초과 하위 앵커(예: 55,000위 골드)는 전역/플래 스케일에 영향 없이 국소 노드에만 격리 반영
+    const tailVarBySeg = {};
+    if (!useFallback && lowRankExtras.length > 0) {
+      const hClamp = clamp(hoursLeft, 0, 144);
+      const tailLogGrowth = Math.min(0.25, 0.00108 * hClamp);
+      const tailSig = Math.max(0.025, Math.min(0.14, 0.012 + 0.0009 * hClamp));
+      for (const raw of lowRankExtras) {
+        const logFinalRank = Math.log(Math.max(1, raw.lr)) + tailLogGrowth;
+        const deltaS = this.computeDeltaScore(raw.seg, 0);
+        const { logRank: logJpR } = evalScoreCurve(this.jpCurves[raw.seg], raw.sc - deltaS);
+        const priorLogR = this._mapJpLogToPriorLog(logJpR);
+        const ev = {
+          lr: raw.lr,
+          sc: raw.sc,
+          seg: raw.seg,
+          priorLogR,
+          delta: logFinalRank - priorLogR,
+          impFinalRank: Math.exp(logFinalRank),
+          sigEff: tailSig,
+          isPrimary: false,
+          isTail: true,
+        };
+        if (!localRawBySeg[ev.seg]) localRawBySeg[ev.seg] = [];
+        localRawBySeg[ev.seg].push(ev);
+        tailVarBySeg[ev.seg] = tailSig * tailSig;
+      }
+    }
+
     const weightedAvg = (items, key) => {
       let num = 0;
       let den = 0;
@@ -603,6 +634,12 @@ export class RaidPredictionEngine {
       ebList.push(Math.max(ebGlob, wSeg));
     }
 
+    for (const [tSeg, tVar] of Object.entries(tailVarBySeg)) {
+      if (!Object.prototype.hasOwnProperty.call(this.segVarPost, tSeg)) {
+        this.segVarPost[tSeg] = tVar;
+      }
+    }
+
     // ????? ?? ?? ?? ?? (?? primary ??? ?? ??? 100% ??, ??/??? ??? PAVA ?? ??)
     const segLocalNodes = {};
     for (const [seg, rawList] of Object.entries(localRawBySeg)) {
@@ -640,7 +677,8 @@ export class RaidPredictionEngine {
       } else {
         for (const node of merged) {
           const extraStd = this._highRankExtraStd(node.x);
-          const tauLoc = Math.max(tauSeg, 0.22, extraStd);
+          const tailTau = !node.allPrimary && node.x > Math.log(25000.0) ? 0.40 : 0.22;
+          const tauLoc = Math.max(tauSeg, tailTau, extraStd);
           const wLoc = (tauLoc * tauLoc) / (tauLoc * tauLoc + node.sig * node.sig);
           node.d = (1.0 - wLoc) * dBase + wLoc * node.delta;
         }
@@ -996,9 +1034,14 @@ export class RaidPredictionEngine {
     let sigma = base.sigma;
 
     if (this.activeLiveCdf) {
-      const xs = this.segAnchorPriorLogs?.[seg]?.length
-        ? this.segAnchorPriorLogs[seg]
-        : this.allAnchorPriorLogs || [];
+      const localXs = this.segLocalNodes?.[seg]?.length
+        ? this.segLocalNodes[seg].map((n) => n.x)
+        : null;
+      const xs = localXs
+        ? localXs
+        : this.segAnchorPriorLogs?.[seg]?.length
+          ? this.segAnchorPriorLogs[seg]
+          : this.allAnchorPriorLogs || [];
       let dMin = Infinity;
       for (const ax of xs) {
         const dist = Math.abs(priorLogR - ax);
@@ -1011,6 +1054,31 @@ export class RaidPredictionEngine {
         sigma = Math.sqrt(sigma * sigma + 0.28 * 0.28);
       }
     }
+    // 순수 Model A(사전/비CDF) 급경사 구간에서 수평 Δt 불확실성 전파 반영 (앵커 인접 시 감쇠)
+    if (!this.activeLiveCdf && Number.isFinite(jpSlope) && jpSlope !== 0) {
+      const sps = this.computeScorePerSecSum(seg) || 1440;
+      const effBeta = this.gaRankMap ? 1.0 : (this.model.beta ?? 1.0);
+      const steepPerSec = Math.abs(jpSlope) * effBeta * sps;
+      const dtSec = this.gaRankMap ? 0.6 : 2.0;
+      let anchorDamp = 1.0;
+      if ((this.activeAnchors?.length || 0) > 0) {
+        const nodes = this.segLocalNodes?.[seg];
+        let dMin = Infinity;
+        if (nodes && nodes.length > 0) {
+          for (const n of nodes) {
+            const dist = Math.abs(priorLogR - n.x);
+            if (dist < dMin) dMin = dist;
+          }
+        }
+        const rho = Number.isFinite(dMin) ? Math.exp(-0.5 * Math.pow(dMin / 0.60, 2)) : 0.0;
+        anchorDamp = 1.0 - 0.85 * rho;
+      }
+      const dtRankStd = Math.min(0.55, steepPerSec * dtSec * anchorDamp);
+      if (dtRankStd > 0) {
+        sigma = Math.sqrt(sigma * sigma + dtRankStd * dtRankStd);
+      }
+    }
+
     return { segment: seg, mu: base.mu, sigma, priorLogR, jpSlope: Number.isFinite(jpSlope) ? jpSlope : 0 };
   }
 
