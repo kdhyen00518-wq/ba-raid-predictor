@@ -120,6 +120,13 @@ function evalScoreCurve(curve, score) {
     return { logRank: Math.log(Math.max(1, curve.best_rank)), slope: 0 };
   }
   if (score <= curve.min_score) {
+    if (curve.gap_max_rank && curve.left_slope < -1e-12) {
+      const logWorst = Math.log(Math.max(1, curve.worst_rank));
+      const logCap = Math.log(Math.max(curve.worst_rank, curve.gap_max_rank));
+      const logR = logWorst + curve.left_slope * (score - curve.min_score);
+      if (logR >= logCap) return { logRank: logCap, slope: 0 };
+      return { logRank: logR, slope: curve.left_slope };
+    }
     return { logRank: Math.log(Math.max(1, curve.worst_rank)), slope: 0 };
   }
   if (score >= curve.max_score) {
@@ -160,7 +167,11 @@ export class RaidPredictionEngine {
     this.gaRankMap = bundle.ga_rank_map || null;
     this.d2Growth = bundle.d2_growth_table || null;
     this.jpFineSegs = bundle.jp_fine_segs || null;
-    this.jpCurves = bundle.jp_curves;
+    this.jpCurves = {};
+    for (const [k, v] of Object.entries(bundle.jp_curves || {})) {
+      this.jpCurves[k] = v ? { ...v } : v;
+    }
+    this._initGapExtrapolation();
     this.jpSubCurves = bundle.jp_sub_curves || {};
     this.snapshots = bundle.snapshots || [];
 
@@ -906,6 +917,50 @@ export class RaidPredictionEngine {
   }
 
   /** Model A 로그-순위 분포 (D2-Fine 활성 시 전 구간 앵커 공백 분산 + 기울기 반환) */
+  _initGapExtrapolation() {
+    const valid = (this.orderedSegments || []).filter(
+      (s) => this.jpCurves[s] && this.segments?.[s]
+    );
+    for (let i = 0; i < valid.length - 1; i++) {
+      const seg = valid[i];
+      const nextSeg = valid[i + 1];
+      const curve = this.jpCurves[seg];
+      const nextCurve = this.jpCurves[nextSeg];
+      const segMeta = this.segments[seg];
+      if (!curve?.c || curve.c.length === 0 || !(curve.max_score > curve.min_score)) {
+        continue;
+      }
+      const gapRanks = (nextCurve.best_rank || 0) - (curve.worst_rank || 0);
+      const gapRatio = (nextCurve.best_rank || 0) / Math.max(1, curve.worst_rank || 1);
+      // 진짜 난이도 종료선(예: 12,890위, 24,866위)을 보호하고,
+      // 고정 정시컷 표본 앵커(1,000단위 배수)에서 바닥 여력이 남은 채 끊긴 미관측 공백만 하향 외삽 허용
+      const worstRank = Math.round(curve.worst_rank || 0);
+      const isRoundSampleAnchor = worstRank >= 10000 && worstRank % 1000 === 0;
+      const segSpan = Math.max(1, (segMeta.max_score || 0) - (segMeta.floor_score || 0));
+      const scoreFrac = ((curve.min_score || 0) - (segMeta.floor_score || 0)) / segSpan;
+      if (isRoundSampleAnchor && scoreFrac >= 0.25 && gapRanks >= 1000 && gapRatio >= 1.25) {
+        const endEval = evalPchipRaw(curve.x, curve.c, curve.min_score);
+        const avgSlope =
+          (Math.log(Math.max(1, curve.best_rank)) - Math.log(Math.max(1, curve.worst_rank))) /
+          Math.max(1, curve.max_score - curve.min_score);
+        const leftSlope =
+          Number.isFinite(endEval.slope) && endEval.slope < -1e-9 ? endEval.slope : avgSlope;
+        if (Number.isFinite(leftSlope) && leftSlope < -1e-9) {
+          const gapMaxRank = Math.max(curve.worst_rank, nextCurve.best_rank - 1);
+          const logDiff =
+            Math.log(Math.max(1, gapMaxRank)) - Math.log(Math.max(1, curve.worst_rank));
+          const extrapMin = Math.max(
+            segMeta.floor_score,
+            curve.min_score + logDiff / leftSlope
+          );
+          curve.left_slope = leftSlope;
+          curve.gap_max_rank = gapMaxRank;
+          curve.gap_min_score = Math.min(curve.min_score, extrapMin);
+        }
+      }
+    }
+  }
+
   _evalModelALog(score, seg) {
     const deltaS = this.computeDeltaScore(seg, 0);
     const { logRank: logJpR, slope: jpSlope } = evalScoreCurve(this.jpCurves[seg], score - deltaS);
@@ -1053,9 +1108,10 @@ export class RaidPredictionEngine {
       const segMeta = this.segments[seg];
       const deltaS = this.computeDeltaScore(seg, 0);
       const pSum = this.computeScorePerSecSum(seg);
+      const baseMinScore = curve.gap_min_score ?? curve.min_score;
       let lowS = Math.max(
         segMeta.floor_score,
-        Math.min(curve.min_score, curve.min_score + deltaS)
+        Math.min(baseMinScore, baseMinScore + deltaS)
       );
       let highS = Math.min(
         segMeta.max_score,
@@ -1142,7 +1198,8 @@ export class RaidPredictionEngine {
         const rBotLog = dBot.mu + zMult * dBot.sigma;
 
         const priorTopLog = this._mapJpLogToPriorLog(Math.log(Math.max(1, curve.best_rank)));
-        const priorBotLog = this._mapJpLogToPriorLog(Math.log(Math.max(1, curve.worst_rank)));
+        const effWorstRank = curve.gap_max_rank ?? curve.worst_rank;
+        const priorBotLog = this._mapJpLogToPriorLog(Math.log(Math.max(1, effWorstRank)));
         const bTopEval = this._evalFromPriorLog(priorTopLog, seg);
         const bBotEval = this._evalFromPriorLog(priorBotLog, seg);
         const bTopLog = bTopEval.mu + zMult * bTopEval.sigma;
