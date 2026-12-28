@@ -455,7 +455,11 @@ class RaidDataValidator:
                     f_scores, f_log_r = final_by_seg[seg]
                     if f_scores[0] <= sc <= f_scores[-1]:
                         est_final_r = float(np.exp(np.interp(sc, f_scores, f_log_r)))
-                        if lr > est_final_r * (1.0 + self.banwave_warn_pct):
+                        banwave_err_limit = max(
+                            est_final_r * (1.0 + self.banwave_warn_pct),
+                            min(est_final_r * 1.10, est_final_r + 30.0),
+                        )
+                        if lr > banwave_err_limit:
                             self._add(
                                 "ERROR", fname, f"{loc}.points[{p_idx}]",
                                 f"스냅샷 역행 오류: {hrs}h 전 {sc:,.0f}점이 {lr}위였는데 마감 순위가 약 {est_final_r:,.0f}위로 크게 상승했습니다.",

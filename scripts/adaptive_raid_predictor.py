@@ -81,7 +81,12 @@ class SelectedSeasonInfo:
 # 2. 세그먼트별 로그-순위 PCHIP 보간기
 # =============================================================================
 class SegmentCurve:
-    def __init__(self, scores: np.ndarray, ranks: np.ndarray) -> None:
+    def __init__(
+        self,
+        scores: np.ndarray,
+        ranks: np.ndarray,
+        min_allowed_rank: float = 1.0,
+    ) -> None:
         df = (
             pd.DataFrame({"score": scores, "rank": ranks})
             .groupby("score", as_index=False)["rank"]
@@ -98,6 +103,7 @@ class SegmentCurve:
         self.max_score = float(s[-1])
         self.worst_rank = float(r[0])
         self.best_rank = float(r[-1])
+        self.min_allowed_rank = max(1.0, float(min_allowed_rank))
 
         if len(s) >= 2:
             self._pchip: Optional[PchipInterpolator] = PchipInterpolator(
@@ -114,7 +120,11 @@ class SegmentCurve:
         if score <= self.min_score:
             return float(self.log_ranks[0])
         if score >= self.max_score:
-            return max(0.0, float(self.log_ranks[-1] + self._right_slope * (score - self.max_score)))
+            eff_best = max(self.min_allowed_rank, self.best_rank)
+            if eff_best <= self.min_allowed_rank:
+                return float(np.log(eff_best))
+            log_floor = float(np.log(self.min_allowed_rank))
+            return max(log_floor, float(np.log(eff_best) + self._right_slope * (score - self.max_score)))
         return max(0.0, float(self._pchip(score)))
 
     def eval_rank(self, score: float) -> float:
@@ -122,10 +132,24 @@ class SegmentCurve:
 
 
 def build_curves(season: RaidSeasonData) -> Dict[str, SegmentCurve]:
-    return {
-        str(seg): SegmentCurve(grp["score"].to_numpy(), grp["rank"].to_numpy())
-        for seg, grp in season.jp_df.groupby("segment")
-    }
+    grouped = {str(seg): grp for seg, grp in season.jp_df.groupby("segment")}
+    ordered = [s for s in season.ordered_segments if s in grouped]
+    for s in grouped:
+        if s not in ordered:
+            ordered.append(s)
+    curves: Dict[str, SegmentCurve] = {}
+    prev_worst: Optional[float] = None
+    for seg in ordered:
+        grp = grouped[seg]
+        min_allowed = 1.0 if prev_worst is None else (prev_worst + 1.0)
+        c = SegmentCurve(
+            grp["score"].to_numpy(),
+            grp["rank"].to_numpy(),
+            min_allowed_rank=min_allowed,
+        )
+        curves[seg] = c
+        prev_worst = c.worst_rank
+    return curves
 
 
 # =============================================================================
@@ -213,9 +237,16 @@ class AdaptiveRaidPredictor:
         if not obs:
             return 0.5, 1.0, {}
 
-        x0 = np.array([np.log(0.5), 0.95] + [5.0] * n_tiers, dtype=float)
-        lb = np.array([np.log(0.01), 0.55] + [-25.0] * n_tiers, dtype=float)
-        ub = np.array([np.log(50.0), 1.45] + [50.0] * n_tiers, dtype=float)
+        tier_w_sum = np.zeros(n_tiers, dtype=float)
+        for _, w_vec, _, _, sqrt_w in obs:
+            w2 = sqrt_w * sqrt_w
+            for j in range(n_tiers):
+                if w_vec[j] > 0.0:
+                    tier_w_sum[j] += w2
+
+        x0 = np.array([np.log(0.5), 0.95] + [2.0] * n_tiers, dtype=float)
+        lb = np.array([np.log(0.01), 0.55] + [-8.0] * n_tiers, dtype=float)
+        ub = np.array([np.log(50.0), 1.45] + [15.0] * n_tiers, dtype=float)
 
         def residuals(params: np.ndarray) -> np.ndarray:
             log_a, b, dts = params[0], params[1], params[2:]
@@ -226,7 +257,8 @@ class AdaptiveRaidPredictor:
             off = len(obs)
             res[off] = np.sqrt(self.reg_beta) * (b - 1.0)
             for j, dt in enumerate(dts):
-                res[off + 1 + j] = np.sqrt(0.02) * (dt / 10.0)
+                reg_w = max(0.02, 0.03 * tier_w_sum[j])
+                res[off + 1 + j] = np.sqrt(reg_w) * (dt / 10.0)
             return res
 
         opt = least_squares(residuals, x0=x0, bounds=(lb, ub), loss="soft_l1", f_scale=0.10)
@@ -412,20 +444,30 @@ class AdaptiveRaidPredictor:
                     )
                 )
 
+        tier_w_sum2 = np.zeros(n_tiers, dtype=float)
+        for _, w_vec, _, _, _, _, sqrt_w in obs2:
+            w2 = sqrt_w * sqrt_w
+            for j in range(n_tiers):
+                if w_vec[j] > 0.0:
+                    tier_w_sum2[j] += w2
+
+        dt_prior_clipped = np.clip(dt_prior_vec, -8.0, 15.0)
+
         def residuals_stage2(dts: np.ndarray) -> np.ndarray:
             res = np.empty(len(obs2) + n_tiers, dtype=float)
             for i, (curve, w_vec, score, log_kr_r, log_era_a, era_b, sqrt_w) in enumerate(obs2):
                 jp_log_r = curve.eval_log_rank(score - float(np.dot(dts, w_vec)))
                 res[i] = sqrt_w * ((log_era_a + era_b * jp_log_r) - log_kr_r)
-            # 1단계 메타 평균 dt_meta 방향으로의 약한 수축(과적합 방지)
+            # 1단계 메타 평균 dt_meta 방향으로의 관측량 비례 수축(과적합·폭주 방지)
             for j in range(n_tiers):
-                res[len(obs2) + j] = np.sqrt(self.reg_dt_to_meta) * ((dts[j] - dt_prior_vec[j]) / 10.0)
+                reg_w = max(self.reg_dt_to_meta, 0.03 * tier_w_sum2[j])
+                res[len(obs2) + j] = np.sqrt(reg_w) * ((dts[j] - dt_prior_clipped[j]) / 10.0)
             return res
 
         opt2 = least_squares(
             residuals_stage2,
-            x0=dt_prior_vec,
-            bounds=(np.full(n_tiers, -25.0), np.full(n_tiers, 50.0)),
+            x0=dt_prior_clipped,
+            bounds=(np.full(n_tiers, -8.0), np.full(n_tiers, 15.0)),
             loss="soft_l1",
             f_scale=0.10,
         )

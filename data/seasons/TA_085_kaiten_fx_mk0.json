@@ -68,6 +68,11 @@
       },
       {
         "segment": "Lunatic",
+        "score": 52355386.0,
+        "rank": 2
+      },
+      {
+        "segment": "Lunatic",
         "score": 52335514.0,
         "rank": 3
       },
@@ -80,6 +85,26 @@
         "segment": "Lunatic",
         "score": 52202746.0,
         "rank": 5
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52187963.0,
+        "rank": 6
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52185852.0,
+        "rank": 7
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52180953.0,
+        "rank": 8
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52162809.0,
+        "rank": 9
       },
       {
         "segment": "Lunatic",
@@ -293,6 +318,56 @@
       },
       {
         "segment": "Lunatic",
+        "score": 50545597.0,
+        "rank": 691
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50545214.0,
+        "rank": 692
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50542331.0,
+        "rank": 693
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50542233.0,
+        "rank": 694
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50541560.0,
+        "rank": 695
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50540888.0,
+        "rank": 696
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50538489.0,
+        "rank": 697
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50538397.0,
+        "rank": 698
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50538394.0,
+        "rank": 699
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50537435.0,
+        "rank": 700
+      },
+      {
+        "segment": "Lunatic",
         "score": 50519098.0,
         "rank": 713
       },
@@ -318,8 +393,53 @@
       },
       {
         "segment": "Lunatic",
+        "score": 50208634.0,
+        "rank": 941
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50208251.0,
+        "rank": 942
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50206520.0,
+        "rank": 943
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50205083.0,
+        "rank": 944
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50204507.0,
+        "rank": 945
+      },
+      {
+        "segment": "Lunatic",
         "score": 50202776.0,
         "rank": 946
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50199421.0,
+        "rank": 947
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50191259.0,
+        "rank": 948
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50186456.0,
+        "rank": 949
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50183576.0,
+        "rank": 950
       },
       {
         "segment": "Lunatic",
@@ -358,6 +478,56 @@
       },
       {
         "segment": "Lunatic",
+        "score": 49381017.0,
+        "rank": 1291
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49373146.0,
+        "rank": 1292
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49371513.0,
+        "rank": 1293
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49356442.0,
+        "rank": 1294
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49354426.0,
+        "rank": 1295
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49353176.0,
+        "rank": 1296
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49351546.0,
+        "rank": 1297
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49350394.0,
+        "rank": 1298
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49340216.0,
+        "rank": 1299
+      },
+      {
+        "segment": "Lunatic",
+        "score": 49338586.0,
+        "rank": 1300
+      },
+      {
+        "segment": "Lunatic",
         "score": 49107512.0,
         "rank": 1341
       },
@@ -383,6 +553,56 @@
       },
       {
         "segment": "Torment",
+        "score": 39428242.0,
+        "rank": 1691
+      },
+      {
+        "segment": "Torment",
+        "score": 39428163.0,
+        "rank": 1692
+      },
+      {
+        "segment": "Torment",
+        "score": 39428081.0,
+        "rank": 1693
+      },
+      {
+        "segment": "Torment",
+        "score": 39428081.0,
+        "rank": 1694
+      },
+      {
+        "segment": "Torment",
+        "score": 39427841.0,
+        "rank": 1695
+      },
+      {
+        "segment": "Torment",
+        "score": 39427762.0,
+        "rank": 1696
+      },
+      {
+        "segment": "Torment",
+        "score": 39427601.0,
+        "rank": 1697
+      },
+      {
+        "segment": "Torment",
+        "score": 39427443.0,
+        "rank": 1698
+      },
+      {
+        "segment": "Torment",
+        "score": 39427200.0,
+        "rank": 1699
+      },
+      {
+        "segment": "Torment",
+        "score": 39427200.0,
+        "rank": 1700
+      },
+      {
+        "segment": "Torment",
         "score": 39425842.0,
         "rank": 1712
       },
@@ -398,8 +618,218 @@
       },
       {
         "segment": "Torment",
+        "score": 39397762.0,
+        "rank": 2691
+      },
+      {
+        "segment": "Torment",
+        "score": 39397762.0,
+        "rank": 2692
+      },
+      {
+        "segment": "Torment",
+        "score": 39397762.0,
+        "rank": 2693
+      },
+      {
+        "segment": "Torment",
+        "score": 39397762.0,
+        "rank": 2694
+      },
+      {
+        "segment": "Torment",
+        "score": 39397760.0,
+        "rank": 2695
+      },
+      {
+        "segment": "Torment",
+        "score": 39397683.0,
+        "rank": 2696
+      },
+      {
+        "segment": "Torment",
+        "score": 39397683.0,
+        "rank": 2697
+      },
+      {
+        "segment": "Torment",
+        "score": 39397683.0,
+        "rank": 2698
+      },
+      {
+        "segment": "Torment",
+        "score": 39397683.0,
+        "rank": 2699
+      },
+      {
+        "segment": "Torment",
+        "score": 39397680.0,
+        "rank": 2700
+      },
+      {
+        "segment": "Torment",
+        "score": 39395921.0,
+        "rank": 3000
+      },
+      {
+        "segment": "Torment",
+        "score": 39394563.0,
+        "rank": 3391
+      },
+      {
+        "segment": "Torment",
+        "score": 39394563.0,
+        "rank": 3392
+      },
+      {
+        "segment": "Torment",
+        "score": 39394563.0,
+        "rank": 3393
+      },
+      {
+        "segment": "Torment",
+        "score": 39394563.0,
+        "rank": 3394
+      },
+      {
+        "segment": "Torment",
+        "score": 39394563.0,
+        "rank": 3395
+      },
+      {
+        "segment": "Torment",
+        "score": 39394560.0,
+        "rank": 3396
+      },
+      {
+        "segment": "Torment",
+        "score": 39394560.0,
+        "rank": 3397
+      },
+      {
+        "segment": "Torment",
+        "score": 39394560.0,
+        "rank": 3398
+      },
+      {
+        "segment": "Torment",
+        "score": 39394560.0,
+        "rank": 3399
+      },
+      {
+        "segment": "Torment",
+        "score": 39394560.0,
+        "rank": 3400
+      },
+      {
+        "segment": "Torment",
         "score": 39392163.0,
         "rank": 4000
+      },
+      {
+        "segment": "Torment",
+        "score": 39388800.0,
+        "rank": 4691
+      },
+      {
+        "segment": "Torment",
+        "score": 39388800.0,
+        "rank": 4692
+      },
+      {
+        "segment": "Torment",
+        "score": 39388724.0,
+        "rank": 4693
+      },
+      {
+        "segment": "Torment",
+        "score": 39388724.0,
+        "rank": 4694
+      },
+      {
+        "segment": "Torment",
+        "score": 39388724.0,
+        "rank": 4695
+      },
+      {
+        "segment": "Torment",
+        "score": 39388721.0,
+        "rank": 4696
+      },
+      {
+        "segment": "Torment",
+        "score": 39388721.0,
+        "rank": 4697
+      },
+      {
+        "segment": "Torment",
+        "score": 39388721.0,
+        "rank": 4698
+      },
+      {
+        "segment": "Torment",
+        "score": 39388721.0,
+        "rank": 4699
+      },
+      {
+        "segment": "Torment",
+        "score": 39388721.0,
+        "rank": 4700
+      },
+      {
+        "segment": "Torment",
+        "score": 39386962.0,
+        "rank": 5000
+      },
+      {
+        "segment": "Torment",
+        "score": 39382160.0,
+        "rank": 5391
+      },
+      {
+        "segment": "Torment",
+        "score": 39382083.0,
+        "rank": 5392
+      },
+      {
+        "segment": "Torment",
+        "score": 39382083.0,
+        "rank": 5393
+      },
+      {
+        "segment": "Torment",
+        "score": 39382080.0,
+        "rank": 5394
+      },
+      {
+        "segment": "Torment",
+        "score": 39382080.0,
+        "rank": 5395
+      },
+      {
+        "segment": "Torment",
+        "score": 39382080.0,
+        "rank": 5396
+      },
+      {
+        "segment": "Torment",
+        "score": 39382080.0,
+        "rank": 5397
+      },
+      {
+        "segment": "Torment",
+        "score": 39382001.0,
+        "rank": 5398
+      },
+      {
+        "segment": "Torment",
+        "score": 39382001.0,
+        "rank": 5399
+      },
+      {
+        "segment": "Torment",
+        "score": 39382001.0,
+        "rank": 5400
       },
       {
         "segment": "Torment",
@@ -408,8 +838,168 @@
       },
       {
         "segment": "Torment",
+        "score": 39372720.0,
+        "rank": 6000
+      },
+      {
+        "segment": "Torment",
+        "score": 39365441.0,
+        "rank": 6691
+      },
+      {
+        "segment": "Torment",
+        "score": 39365441.0,
+        "rank": 6692
+      },
+      {
+        "segment": "Torment",
+        "score": 39365441.0,
+        "rank": 6693
+      },
+      {
+        "segment": "Torment",
+        "score": 39365441.0,
+        "rank": 6694
+      },
+      {
+        "segment": "Torment",
+        "score": 39365441.0,
+        "rank": 6695
+      },
+      {
+        "segment": "Torment",
+        "score": 39365441.0,
+        "rank": 6696
+      },
+      {
+        "segment": "Torment",
+        "score": 39365441.0,
+        "rank": 6697
+      },
+      {
+        "segment": "Torment",
+        "score": 39365362.0,
+        "rank": 6698
+      },
+      {
+        "segment": "Torment",
+        "score": 39365362.0,
+        "rank": 6699
+      },
+      {
+        "segment": "Torment",
+        "score": 39365362.0,
+        "rank": 6700
+      },
+      {
+        "segment": "Torment",
+        "score": 39364241.0,
+        "rank": 7000
+      },
+      {
+        "segment": "Torment",
+        "score": 39363123.0,
+        "rank": 7391
+      },
+      {
+        "segment": "Torment",
+        "score": 39363123.0,
+        "rank": 7392
+      },
+      {
+        "segment": "Torment",
+        "score": 39363123.0,
+        "rank": 7393
+      },
+      {
+        "segment": "Torment",
+        "score": 39363123.0,
+        "rank": 7394
+      },
+      {
+        "segment": "Torment",
+        "score": 39363123.0,
+        "rank": 7395
+      },
+      {
+        "segment": "Torment",
+        "score": 39363123.0,
+        "rank": 7396
+      },
+      {
+        "segment": "Torment",
+        "score": 39363123.0,
+        "rank": 7397
+      },
+      {
+        "segment": "Torment",
+        "score": 39363123.0,
+        "rank": 7398
+      },
+      {
+        "segment": "Torment",
+        "score": 39363120.0,
+        "rank": 7399
+      },
+      {
+        "segment": "Torment",
+        "score": 39363120.0,
+        "rank": 7400
+      },
+      {
+        "segment": "Torment",
         "score": 39360800.0,
         "rank": 8000
+      },
+      {
+        "segment": "Torment",
+        "score": 39355762.0,
+        "rank": 8691
+      },
+      {
+        "segment": "Torment",
+        "score": 39355762.0,
+        "rank": 8692
+      },
+      {
+        "segment": "Torment",
+        "score": 39355762.0,
+        "rank": 8693
+      },
+      {
+        "segment": "Torment",
+        "score": 39355760.0,
+        "rank": 8694
+      },
+      {
+        "segment": "Torment",
+        "score": 39355760.0,
+        "rank": 8695
+      },
+      {
+        "segment": "Torment",
+        "score": 39355760.0,
+        "rank": 8696
+      },
+      {
+        "segment": "Torment",
+        "score": 39355760.0,
+        "rank": 8697
+      },
+      {
+        "segment": "Torment",
+        "score": 39355760.0,
+        "rank": 8698
+      },
+      {
+        "segment": "Torment",
+        "score": 39355760.0,
+        "rank": 8699
+      },
+      {
+        "segment": "Torment",
+        "score": 39355760.0,
+        "rank": 8700
       },
       {
         "segment": "Torment",
@@ -418,13 +1008,623 @@
       },
       {
         "segment": "Torment",
+        "score": 39352083.0,
+        "rank": 9000
+      },
+      {
+        "segment": "Torment",
+        "score": 39347842.0,
+        "rank": 9391
+      },
+      {
+        "segment": "Torment",
+        "score": 39347842.0,
+        "rank": 9392
+      },
+      {
+        "segment": "Torment",
+        "score": 39347842.0,
+        "rank": 9393
+      },
+      {
+        "segment": "Torment",
+        "score": 39347840.0,
+        "rank": 9394
+      },
+      {
+        "segment": "Torment",
+        "score": 39347840.0,
+        "rank": 9395
+      },
+      {
+        "segment": "Torment",
+        "score": 39347840.0,
+        "rank": 9396
+      },
+      {
+        "segment": "Torment",
+        "score": 39347840.0,
+        "rank": 9397
+      },
+      {
+        "segment": "Torment",
+        "score": 39347840.0,
+        "rank": 9398
+      },
+      {
+        "segment": "Torment",
+        "score": 39347840.0,
+        "rank": 9399
+      },
+      {
+        "segment": "Torment",
+        "score": 39347840.0,
+        "rank": 9400
+      },
+      {
+        "segment": "Torment",
+        "score": 39346400.0,
+        "rank": 10000
+      },
+      {
+        "segment": "Torment",
+        "score": 39345363.0,
+        "rank": 10691
+      },
+      {
+        "segment": "Torment",
+        "score": 39345363.0,
+        "rank": 10692
+      },
+      {
+        "segment": "Torment",
+        "score": 39345360.0,
+        "rank": 10693
+      },
+      {
+        "segment": "Torment",
+        "score": 39345360.0,
+        "rank": 10694
+      },
+      {
+        "segment": "Torment",
+        "score": 39345360.0,
+        "rank": 10695
+      },
+      {
+        "segment": "Torment",
+        "score": 39345360.0,
+        "rank": 10696
+      },
+      {
+        "segment": "Torment",
+        "score": 39345360.0,
+        "rank": 10697
+      },
+      {
+        "segment": "Torment",
+        "score": 39345360.0,
+        "rank": 10698
+      },
+      {
+        "segment": "Torment",
+        "score": 39345360.0,
+        "rank": 10699
+      },
+      {
+        "segment": "Torment",
+        "score": 39345360.0,
+        "rank": 10700
+      },
+      {
+        "segment": "Torment",
+        "score": 39344960.0,
+        "rank": 11000
+      },
+      {
+        "segment": "Torment",
+        "score": 39344561.0,
+        "rank": 11391
+      },
+      {
+        "segment": "Torment",
+        "score": 39344561.0,
+        "rank": 11392
+      },
+      {
+        "segment": "Torment",
+        "score": 39344561.0,
+        "rank": 11393
+      },
+      {
+        "segment": "Torment",
+        "score": 39344561.0,
+        "rank": 11394
+      },
+      {
+        "segment": "Torment",
+        "score": 39344561.0,
+        "rank": 11395
+      },
+      {
+        "segment": "Torment",
+        "score": 39344561.0,
+        "rank": 11396
+      },
+      {
+        "segment": "Torment",
+        "score": 39344561.0,
+        "rank": 11397
+      },
+      {
+        "segment": "Torment",
+        "score": 39344561.0,
+        "rank": 11398
+      },
+      {
+        "segment": "Torment",
+        "score": 39344561.0,
+        "rank": 11399
+      },
+      {
+        "segment": "Torment",
+        "score": 39344561.0,
+        "rank": 11400
+      },
+      {
+        "segment": "Torment",
+        "score": 39344000.0,
+        "rank": 12000
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 12691
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 12692
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 12693
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 12694
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 12695
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 12696
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 12697
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 12698
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 12699
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 12700
+      },
+      {
+        "segment": "Torment",
+        "score": 39343040.0,
+        "rank": 13000
+      },
+      {
+        "segment": "Torment",
+        "score": 39342641.0,
+        "rank": 13391
+      },
+      {
+        "segment": "Torment",
+        "score": 39342641.0,
+        "rank": 13392
+      },
+      {
+        "segment": "Torment",
+        "score": 39342641.0,
+        "rank": 13393
+      },
+      {
+        "segment": "Torment",
+        "score": 39342641.0,
+        "rank": 13394
+      },
+      {
+        "segment": "Torment",
+        "score": 39342641.0,
+        "rank": 13395
+      },
+      {
+        "segment": "Torment",
+        "score": 39342641.0,
+        "rank": 13396
+      },
+      {
+        "segment": "Torment",
+        "score": 39342641.0,
+        "rank": 13397
+      },
+      {
+        "segment": "Torment",
+        "score": 39342641.0,
+        "rank": 13398
+      },
+      {
+        "segment": "Torment",
+        "score": 39342641.0,
+        "rank": 13399
+      },
+      {
+        "segment": "Torment",
+        "score": 39342641.0,
+        "rank": 13400
+      },
+      {
+        "segment": "Torment",
+        "score": 39342000.0,
+        "rank": 14000
+      },
+      {
+        "segment": "Torment",
+        "score": 39341360.0,
+        "rank": 14691
+      },
+      {
+        "segment": "Torment",
+        "score": 39341360.0,
+        "rank": 14692
+      },
+      {
+        "segment": "Torment",
+        "score": 39341360.0,
+        "rank": 14693
+      },
+      {
+        "segment": "Torment",
+        "score": 39341360.0,
+        "rank": 14694
+      },
+      {
+        "segment": "Torment",
+        "score": 39341360.0,
+        "rank": 14695
+      },
+      {
+        "segment": "Torment",
+        "score": 39341360.0,
+        "rank": 14696
+      },
+      {
+        "segment": "Torment",
+        "score": 39341360.0,
+        "rank": 14697
+      },
+      {
+        "segment": "Torment",
+        "score": 39341360.0,
+        "rank": 14698
+      },
+      {
+        "segment": "Torment",
+        "score": 39341360.0,
+        "rank": 14699
+      },
+      {
+        "segment": "Torment",
+        "score": 39341360.0,
+        "rank": 14700
+      },
+      {
+        "segment": "Torment",
+        "score": 39341120.0,
+        "rank": 15000
+      },
+      {
+        "segment": "Torment",
+        "score": 39340721.0,
+        "rank": 15391
+      },
+      {
+        "segment": "Torment",
+        "score": 39340721.0,
+        "rank": 15392
+      },
+      {
+        "segment": "Torment",
+        "score": 39340721.0,
+        "rank": 15393
+      },
+      {
+        "segment": "Torment",
+        "score": 39340721.0,
+        "rank": 15394
+      },
+      {
+        "segment": "Torment",
+        "score": 39340721.0,
+        "rank": 15395
+      },
+      {
+        "segment": "Torment",
+        "score": 39340721.0,
+        "rank": 15396
+      },
+      {
+        "segment": "Torment",
+        "score": 39340721.0,
+        "rank": 15397
+      },
+      {
+        "segment": "Torment",
+        "score": 39340721.0,
+        "rank": 15398
+      },
+      {
+        "segment": "Torment",
+        "score": 39340721.0,
+        "rank": 15399
+      },
+      {
+        "segment": "Torment",
+        "score": 39340721.0,
+        "rank": 15400
+      },
+      {
+        "segment": "Torment",
+        "score": 39340080.0,
+        "rank": 16000
+      },
+      {
+        "segment": "Torment",
+        "score": 39338561.0,
+        "rank": 16691
+      },
+      {
+        "segment": "Torment",
+        "score": 39338561.0,
+        "rank": 16692
+      },
+      {
+        "segment": "Torment",
+        "score": 39338482.0,
+        "rank": 16693
+      },
+      {
+        "segment": "Torment",
+        "score": 39338482.0,
+        "rank": 16694
+      },
+      {
+        "segment": "Torment",
+        "score": 39338480.0,
+        "rank": 16695
+      },
+      {
+        "segment": "Torment",
+        "score": 39338480.0,
+        "rank": 16696
+      },
+      {
+        "segment": "Torment",
+        "score": 39338480.0,
+        "rank": 16697
+      },
+      {
+        "segment": "Torment",
+        "score": 39338480.0,
+        "rank": 16698
+      },
+      {
+        "segment": "Torment",
+        "score": 39338480.0,
+        "rank": 16699
+      },
+      {
+        "segment": "Torment",
+        "score": 39338480.0,
+        "rank": 16700
+      },
+      {
+        "segment": "Torment",
+        "score": 39336641.0,
+        "rank": 17000
+      },
+      {
+        "segment": "Torment",
+        "score": 39332883.0,
+        "rank": 17391
+      },
+      {
+        "segment": "Torment",
+        "score": 39332883.0,
+        "rank": 17392
+      },
+      {
+        "segment": "Torment",
+        "score": 39332880.0,
+        "rank": 17393
+      },
+      {
+        "segment": "Torment",
+        "score": 39332880.0,
+        "rank": 17394
+      },
+      {
+        "segment": "Torment",
+        "score": 39332880.0,
+        "rank": 17395
+      },
+      {
+        "segment": "Torment",
+        "score": 39332880.0,
+        "rank": 17396
+      },
+      {
+        "segment": "Torment",
+        "score": 39332880.0,
+        "rank": 17397
+      },
+      {
+        "segment": "Torment",
+        "score": 39332880.0,
+        "rank": 17398
+      },
+      {
+        "segment": "Torment",
+        "score": 39332880.0,
+        "rank": 17399
+      },
+      {
+        "segment": "Torment",
+        "score": 39332801.0,
+        "rank": 17400
+      },
+      {
+        "segment": "Torment",
         "score": 39329602.0,
         "rank": 17876
       },
       {
         "segment": "Torment",
+        "score": 39329120.0,
+        "rank": 18000
+      },
+      {
+        "segment": "Torment",
+        "score": 39326081.0,
+        "rank": 18691
+      },
+      {
+        "segment": "Torment",
+        "score": 39326081.0,
+        "rank": 18692
+      },
+      {
+        "segment": "Torment",
+        "score": 39326081.0,
+        "rank": 18693
+      },
+      {
+        "segment": "Torment",
+        "score": 39326081.0,
+        "rank": 18694
+      },
+      {
+        "segment": "Torment",
+        "score": 39326081.0,
+        "rank": 18695
+      },
+      {
+        "segment": "Torment",
+        "score": 39326081.0,
+        "rank": 18696
+      },
+      {
+        "segment": "Torment",
+        "score": 39326081.0,
+        "rank": 18697
+      },
+      {
+        "segment": "Torment",
+        "score": 39326081.0,
+        "rank": 18698
+      },
+      {
+        "segment": "Torment",
+        "score": 39326081.0,
+        "rank": 18699
+      },
+      {
+        "segment": "Torment",
+        "score": 39326081.0,
+        "rank": 18700
+      },
+      {
+        "segment": "Torment",
+        "score": 39324000.0,
+        "rank": 19000
+      },
+      {
+        "segment": "Torment",
+        "score": 39320240.0,
+        "rank": 19391
+      },
+      {
+        "segment": "Torment",
+        "score": 39320240.0,
+        "rank": 19392
+      },
+      {
+        "segment": "Torment",
+        "score": 39320240.0,
+        "rank": 19393
+      },
+      {
+        "segment": "Torment",
+        "score": 39320240.0,
+        "rank": 19394
+      },
+      {
+        "segment": "Torment",
+        "score": 39320240.0,
+        "rank": 19395
+      },
+      {
+        "segment": "Torment",
+        "score": 39320160.0,
+        "rank": 19396
+      },
+      {
+        "segment": "Torment",
+        "score": 39320160.0,
+        "rank": 19397
+      },
+      {
+        "segment": "Torment",
+        "score": 39320160.0,
+        "rank": 19398
+      },
+      {
+        "segment": "Torment",
+        "score": 39320160.0,
+        "rank": 19399
+      },
+      {
+        "segment": "Torment",
+        "score": 39320160.0,
+        "rank": 19400
+      },
+      {
+        "segment": "Torment",
         "score": 39311120.0,
         "rank": 20000
+      },
+      {
+        "segment": "Torment",
+        "score": 39311120.0,
+        "rank": 20001
       },
       {
         "segment": "Torment",
@@ -458,6 +1658,11 @@
       },
       {
         "segment": "Torment",
+        "score": 38852801.0,
+        "rank": 30000
+      },
+      {
+        "segment": "Torment",
         "score": 38850802.0,
         "rank": 30010
       },
@@ -468,8 +1673,18 @@
       },
       {
         "segment": "Insane",
+        "score": 26087745.0,
+        "rank": 31395
+      },
+      {
+        "segment": "Insane",
         "score": 26016960.0,
         "rank": 50000
+      },
+      {
+        "segment": "Insane",
+        "score": 25917120.0,
+        "rank": 100000
       },
       {
         "segment": "Insane",
@@ -483,8 +1698,23 @@
       },
       {
         "segment": "Extreme",
+        "score": 14530208.0,
+        "rank": 124704
+      },
+      {
+        "segment": "Extreme",
+        "score": 14119232.0,
+        "rank": 200000
+      },
+      {
+        "segment": "Extreme",
         "score": 10952244.0,
         "rank": 212173
+      },
+      {
+        "segment": "Hardcore",
+        "score": 7276640.0,
+        "rank": 212174
       },
       {
         "segment": "Hardcore",
@@ -493,8 +1723,18 @@
       },
       {
         "segment": "Hardcore",
+        "score": 7066880.0,
+        "rank": 300000
+      },
+      {
+        "segment": "Hardcore",
         "score": 6036929.0,
         "rank": 304713
+      },
+      {
+        "segment": "VeryHard",
+        "score": 3635088.0,
+        "rank": 304714
       },
       {
         "segment": "VeryHard",
@@ -503,8 +1743,18 @@
       },
       {
         "segment": "Hard",
+        "score": 1818560.0,
+        "rank": 320976
+      },
+      {
+        "segment": "Hard",
         "score": 1102308.0,
         "rank": 334676
+      },
+      {
+        "segment": "Normal",
+        "score": 909776.0,
+        "rank": 334677
       },
       {
         "segment": "Normal",
@@ -520,8 +1770,48 @@
       },
       {
         "segment": "Lunatic",
+        "score": 52409530.0,
+        "rank": 2
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52396089.0,
+        "rank": 3
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52395513.0,
+        "rank": 4
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52395418.0,
+        "rank": 5
+      },
+      {
+        "segment": "Lunatic",
         "score": 52391196.0,
         "rank": 6
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52389272.0,
+        "rank": 7
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52386876.0,
+        "rank": 8
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52386778.0,
+        "rank": 9
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52386104.0,
+        "rank": 10
       },
       {
         "segment": "Lunatic",
@@ -550,8 +1840,48 @@
       },
       {
         "segment": "Lunatic",
+        "score": 52230204.0,
+        "rank": 41
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52224634.0,
+        "rank": 42
+      },
+      {
+        "segment": "Lunatic",
         "score": 52218203.0,
         "rank": 43
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52216576.0,
+        "rank": 44
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52215994.0,
+        "rank": 45
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52213019.0,
+        "rank": 46
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52207449.0,
+        "rank": 47
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52204762.0,
+        "rank": 48
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52201113.0,
+        "rank": 49
       },
       {
         "segment": "Lunatic",
@@ -565,8 +1895,53 @@
       },
       {
         "segment": "Lunatic",
+        "score": 52157435.0,
+        "rank": 61
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52154743.0,
+        "rank": 62
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52147450.0,
+        "rank": 63
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52133531.0,
+        "rank": 64
+      },
+      {
+        "segment": "Lunatic",
         "score": 52133145.0,
         "rank": 65
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52129018.0,
+        "rank": 66
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52127005.0,
+        "rank": 67
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52126524.0,
+        "rank": 68
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52123448.0,
+        "rank": 69
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52116729.0,
+        "rank": 70
       },
       {
         "segment": "Lunatic",
@@ -575,8 +1950,48 @@
       },
       {
         "segment": "Lunatic",
+        "score": 52079192.0,
+        "rank": 81
+      },
+      {
+        "segment": "Lunatic",
         "score": 52078042.0,
         "rank": 82
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52073149.0,
+        "rank": 83
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52071801.0,
+        "rank": 84
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52069114.0,
+        "rank": 85
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52061243.0,
+        "rank": 86
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52057977.0,
+        "rank": 87
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52053562.0,
+        "rank": 88
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52053562.0,
+        "rank": 89
       },
       {
         "segment": "Lunatic",
@@ -590,8 +2005,53 @@
       },
       {
         "segment": "Lunatic",
+        "score": 52005659.0,
+        "rank": 101
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52003931.0,
+        "rank": 102
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52002108.0,
+        "rank": 103
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52001434.0,
+        "rank": 104
+      },
+      {
+        "segment": "Lunatic",
+        "score": 52001051.0,
+        "rank": 105
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51993275.0,
+        "rank": 106
+      },
+      {
+        "segment": "Lunatic",
         "score": 51990300.0,
         "rank": 107
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51974552.0,
+        "rank": 108
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51972637.0,
+        "rank": 109
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51968029.0,
+        "rank": 110
       },
       {
         "segment": "Lunatic",
@@ -600,8 +2060,53 @@
       },
       {
         "segment": "Lunatic",
+        "score": 51903802.0,
+        "rank": 121
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51902650.0,
+        "rank": 122
+      },
+      {
+        "segment": "Lunatic",
         "score": 51901210.0,
         "rank": 123
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51894776.0,
+        "rank": 124
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51893048.0,
+        "rank": 125
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51892858.0,
+        "rank": 126
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51891032.0,
+        "rank": 127
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51887291.0,
+        "rank": 128
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51886427.0,
+        "rank": 129
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51886041.0,
+        "rank": 130
       },
       {
         "segment": "Lunatic",
@@ -610,13 +2115,103 @@
       },
       {
         "segment": "Lunatic",
+        "score": 51857437.0,
+        "rank": 141
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51857239.0,
+        "rank": 142
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51851196.0,
+        "rank": 143
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51850715.0,
+        "rank": 144
+      },
+      {
+        "segment": "Lunatic",
         "score": 51847259.0,
         "rank": 145
       },
       {
         "segment": "Lunatic",
+        "score": 51831319.0,
+        "rank": 146
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51829784.0,
+        "rank": 147
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51817690.0,
+        "rank": 148
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51814234.0,
+        "rank": 149
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51813851.0,
+        "rank": 150
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51792058.0,
+        "rank": 161
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51791865.0,
+        "rank": 162
+      },
+      {
+        "segment": "Lunatic",
         "score": 51789852.0,
         "rank": 163
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51785241.0,
+        "rank": 164
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51784763.0,
+        "rank": 165
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51783511.0,
+        "rank": 166
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51781785.0,
+        "rank": 167
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51777177.0,
+        "rank": 168
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51776123.0,
+        "rank": 169
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51774392.0,
+        "rank": 170
       },
       {
         "segment": "Lunatic",
@@ -630,8 +2225,53 @@
       },
       {
         "segment": "Lunatic",
+        "score": 51717944.0,
+        "rank": 191
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51714969.0,
+        "rank": 192
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51711608.0,
+        "rank": 193
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51709595.0,
+        "rank": 194
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51707193.0,
+        "rank": 195
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51704411.0,
+        "rank": 196
+      },
+      {
+        "segment": "Lunatic",
         "score": 51699610.0,
         "rank": 197
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51698752.0,
+        "rank": 198
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51698265.0,
+        "rank": 199
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51697496.0,
+        "rank": 200
       },
       {
         "segment": "Lunatic",
@@ -645,8 +2285,53 @@
       },
       {
         "segment": "Lunatic",
+        "score": 51618777.0,
+        "rank": 241
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51618104.0,
+        "rank": 242
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51617530.0,
+        "rank": 243
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51617528.0,
+        "rank": 244
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51616761.0,
+        "rank": 245
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51616571.0,
+        "rank": 246
+      },
+      {
+        "segment": "Lunatic",
         "score": 51616185.0,
         "rank": 247
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51612920.0,
+        "rank": 248
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51612536.0,
+        "rank": 249
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51609947.0,
+        "rank": 250
       },
       {
         "segment": "Lunatic",
@@ -660,6 +2345,56 @@
       },
       {
         "segment": "Lunatic",
+        "score": 51545720.0,
+        "rank": 291
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51545625.0,
+        "rank": 292
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51545533.0,
+        "rank": 293
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51544856.0,
+        "rank": 294
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51542169.0,
+        "rank": 295
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51541112.0,
+        "rank": 296
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51539675.0,
+        "rank": 297
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51538713.0,
+        "rank": 298
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51535450.0,
+        "rank": 299
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51532953.0,
+        "rank": 300
+      },
+      {
+        "segment": "Lunatic",
         "score": 51526617.0,
         "rank": 306
       },
@@ -667,6 +2402,56 @@
         "segment": "Lunatic",
         "score": 51500504.0,
         "rank": 321
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51477470.0,
+        "rank": 341
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51476986.0,
+        "rank": 342
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51474970.0,
+        "rank": 343
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51473528.0,
+        "rank": 344
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51473144.0,
+        "rank": 345
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51472376.0,
+        "rank": 346
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51471802.0,
+        "rank": 347
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51471128.0,
+        "rank": 348
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51469881.0,
+        "rank": 349
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51469881.0,
+        "rank": 350
       },
       {
         "segment": "Lunatic",
@@ -680,8 +2465,108 @@
       },
       {
         "segment": "Lunatic",
+        "score": 51429080.0,
+        "rank": 391
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51428602.0,
+        "rank": 392
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51427738.0,
+        "rank": 393
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51427064.0,
+        "rank": 394
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51426872.0,
+        "rank": 395
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51426200.0,
+        "rank": 396
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51426010.0,
+        "rank": 397
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51424472.0,
+        "rank": 398
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51424280.0,
+        "rank": 399
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51423992.0,
+        "rank": 400
+      },
+      {
+        "segment": "Lunatic",
         "score": 51411417.0,
         "rank": 417
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51377626.0,
+        "rank": 441
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51377341.0,
+        "rank": 442
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51375896.0,
+        "rank": 443
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51375708.0,
+        "rank": 444
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51374936.0,
+        "rank": 445
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51374651.0,
+        "rank": 446
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51373208.0,
+        "rank": 447
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51372537.0,
+        "rank": 448
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51369369.0,
+        "rank": 449
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51366587.0,
+        "rank": 450
       },
       {
         "segment": "Lunatic",
@@ -690,8 +2575,53 @@
       },
       {
         "segment": "Lunatic",
+        "score": 51328185.0,
+        "rank": 491
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51327612.0,
+        "rank": 492
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51326362.0,
+        "rank": 493
+      },
+      {
+        "segment": "Lunatic",
         "score": 51325691.0,
         "rank": 494
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51320409.0,
+        "rank": 495
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51319162.0,
+        "rank": 496
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51319064.0,
+        "rank": 497
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51313304.0,
+        "rank": 498
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51312057.0,
+        "rank": 499
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51309946.0,
+        "rank": 500
       },
       {
         "segment": "Lunatic",
@@ -710,6 +2640,56 @@
       },
       {
         "segment": "Lunatic",
+        "score": 51206554.0,
+        "rank": 591
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51206266.0,
+        "rank": 592
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51206168.0,
+        "rank": 593
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51205402.0,
+        "rank": 594
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51203294.0,
+        "rank": 595
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51203288.0,
+        "rank": 596
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51202810.0,
+        "rank": 597
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51201848.0,
+        "rank": 598
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51200221.0,
+        "rank": 599
+      },
+      {
+        "segment": "Lunatic",
+        "score": 51200218.0,
+        "rank": 600
+      },
+      {
+        "segment": "Lunatic",
         "score": 51153560.0,
         "rank": 625
       },
@@ -722,6 +2702,56 @@
         "segment": "Lunatic",
         "score": 51039036.0,
         "rank": 715
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50995545.0,
+        "rank": 741
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50993624.0,
+        "rank": 742
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50991709.0,
+        "rank": 743
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50991416.0,
+        "rank": 744
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50991133.0,
+        "rank": 745
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50990364.0,
+        "rank": 746
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50989690.0,
+        "rank": 747
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50989497.0,
+        "rank": 748
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50987867.0,
+        "rank": 749
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50987576.0,
+        "rank": 750
       },
       {
         "segment": "Lunatic",
@@ -740,8 +2770,53 @@
       },
       {
         "segment": "Lunatic",
+        "score": 50729816.0,
+        "rank": 891
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50724540.0,
+        "rank": 892
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50724442.0,
+        "rank": 893
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50721464.0,
+        "rank": 894
+      },
+      {
+        "segment": "Lunatic",
         "score": 50720413.0,
         "rank": 895
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50715704.0,
+        "rank": 896
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50713115.0,
+        "rank": 897
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50710713.0,
+        "rank": 898
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50710621.0,
+        "rank": 899
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50709469.0,
+        "rank": 900
       },
       {
         "segment": "Lunatic",
@@ -752,6 +2827,56 @@
         "segment": "Lunatic",
         "score": 50550968.0,
         "rank": 996
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50457273.0,
+        "rank": 1041
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50453144.0,
+        "rank": 1042
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50452375.0,
+        "rank": 1043
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50449402.0,
+        "rank": 1044
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50446427.0,
+        "rank": 1045
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50445373.0,
+        "rank": 1046
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50442392.0,
+        "rank": 1047
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50439034.0,
+        "rank": 1048
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50437692.0,
+        "rank": 1049
+      },
+      {
+        "segment": "Lunatic",
+        "score": 50435578.0,
+        "rank": 1050
       },
       {
         "segment": "Lunatic",
@@ -770,6 +2895,11 @@
       },
       {
         "segment": "Lunatic",
+        "score": 50032568.0,
+        "rank": 1200
+      },
+      {
+        "segment": "Lunatic",
         "score": 49943098.0,
         "rank": 1220
       },
@@ -785,8 +2915,108 @@
       },
       {
         "segment": "Torment",
-        "score": 39477521.0,
+        "score": 39496320.0,
         "rank": 1321
+      },
+      {
+        "segment": "Torment",
+        "score": 39410880.0,
+        "rank": 1591
+      },
+      {
+        "segment": "Torment",
+        "score": 39410880.0,
+        "rank": 1592
+      },
+      {
+        "segment": "Torment",
+        "score": 39410880.0,
+        "rank": 1593
+      },
+      {
+        "segment": "Torment",
+        "score": 39410880.0,
+        "rank": 1594
+      },
+      {
+        "segment": "Torment",
+        "score": 39410801.0,
+        "rank": 1595
+      },
+      {
+        "segment": "Torment",
+        "score": 39410801.0,
+        "rank": 1596
+      },
+      {
+        "segment": "Torment",
+        "score": 39410801.0,
+        "rank": 1597
+      },
+      {
+        "segment": "Torment",
+        "score": 39410801.0,
+        "rank": 1598
+      },
+      {
+        "segment": "Torment",
+        "score": 39410722.0,
+        "rank": 1599
+      },
+      {
+        "segment": "Torment",
+        "score": 39410643.0,
+        "rank": 1600
+      },
+      {
+        "segment": "Torment",
+        "score": 39408000.0,
+        "rank": 1991
+      },
+      {
+        "segment": "Torment",
+        "score": 39408000.0,
+        "rank": 1992
+      },
+      {
+        "segment": "Torment",
+        "score": 39408000.0,
+        "rank": 1993
+      },
+      {
+        "segment": "Torment",
+        "score": 39408000.0,
+        "rank": 1994
+      },
+      {
+        "segment": "Torment",
+        "score": 39408000.0,
+        "rank": 1995
+      },
+      {
+        "segment": "Torment",
+        "score": 39408000.0,
+        "rank": 1996
+      },
+      {
+        "segment": "Torment",
+        "score": 39408000.0,
+        "rank": 1997
+      },
+      {
+        "segment": "Torment",
+        "score": 39408000.0,
+        "rank": 1998
+      },
+      {
+        "segment": "Torment",
+        "score": 39408000.0,
+        "rank": 1999
+      },
+      {
+        "segment": "Torment",
+        "score": 39408000.0,
+        "rank": 2000
       },
       {
         "segment": "Torment",
@@ -795,8 +3025,223 @@
       },
       {
         "segment": "Torment",
+        "score": 39400001.0,
+        "rank": 2400
+      },
+      {
+        "segment": "Torment",
+        "score": 39390562.0,
+        "rank": 2791
+      },
+      {
+        "segment": "Torment",
+        "score": 39390480.0,
+        "rank": 2792
+      },
+      {
+        "segment": "Torment",
+        "score": 39390401.0,
+        "rank": 2793
+      },
+      {
+        "segment": "Torment",
+        "score": 39390401.0,
+        "rank": 2794
+      },
+      {
+        "segment": "Torment",
+        "score": 39390322.0,
+        "rank": 2795
+      },
+      {
+        "segment": "Torment",
+        "score": 39390320.0,
+        "rank": 2796
+      },
+      {
+        "segment": "Torment",
+        "score": 39390320.0,
+        "rank": 2797
+      },
+      {
+        "segment": "Torment",
+        "score": 39390320.0,
+        "rank": 2798
+      },
+      {
+        "segment": "Torment",
+        "score": 39390240.0,
+        "rank": 2799
+      },
+      {
+        "segment": "Torment",
+        "score": 39390240.0,
+        "rank": 2800
+      },
+      {
+        "segment": "Torment",
         "score": 39377602.0,
         "rank": 3055
+      },
+      {
+        "segment": "Torment",
+        "score": 39371122.0,
+        "rank": 3191
+      },
+      {
+        "segment": "Torment",
+        "score": 39371120.0,
+        "rank": 3192
+      },
+      {
+        "segment": "Torment",
+        "score": 39371043.0,
+        "rank": 3193
+      },
+      {
+        "segment": "Torment",
+        "score": 39371040.0,
+        "rank": 3194
+      },
+      {
+        "segment": "Torment",
+        "score": 39370961.0,
+        "rank": 3195
+      },
+      {
+        "segment": "Torment",
+        "score": 39370961.0,
+        "rank": 3196
+      },
+      {
+        "segment": "Torment",
+        "score": 39370961.0,
+        "rank": 3197
+      },
+      {
+        "segment": "Torment",
+        "score": 39370882.0,
+        "rank": 3198
+      },
+      {
+        "segment": "Torment",
+        "score": 39370800.0,
+        "rank": 3199
+      },
+      {
+        "segment": "Torment",
+        "score": 39370800.0,
+        "rank": 3200
+      },
+      {
+        "segment": "Torment",
+        "score": 39363843.0,
+        "rank": 3600
+      },
+      {
+        "segment": "Torment",
+        "score": 39362081.0,
+        "rank": 3991
+      },
+      {
+        "segment": "Torment",
+        "score": 39362081.0,
+        "rank": 3992
+      },
+      {
+        "segment": "Torment",
+        "score": 39362081.0,
+        "rank": 3993
+      },
+      {
+        "segment": "Torment",
+        "score": 39362081.0,
+        "rank": 3994
+      },
+      {
+        "segment": "Torment",
+        "score": 39362081.0,
+        "rank": 3995
+      },
+      {
+        "segment": "Torment",
+        "score": 39362081.0,
+        "rank": 3996
+      },
+      {
+        "segment": "Torment",
+        "score": 39362081.0,
+        "rank": 3997
+      },
+      {
+        "segment": "Torment",
+        "score": 39362081.0,
+        "rank": 3998
+      },
+      {
+        "segment": "Torment",
+        "score": 39362081.0,
+        "rank": 3999
+      },
+      {
+        "segment": "Torment",
+        "score": 39362002.0,
+        "rank": 4000
+      },
+      {
+        "segment": "Torment",
+        "score": 39359921.0,
+        "rank": 4391
+      },
+      {
+        "segment": "Torment",
+        "score": 39359921.0,
+        "rank": 4392
+      },
+      {
+        "segment": "Torment",
+        "score": 39359921.0,
+        "rank": 4393
+      },
+      {
+        "segment": "Torment",
+        "score": 39359921.0,
+        "rank": 4394
+      },
+      {
+        "segment": "Torment",
+        "score": 39359921.0,
+        "rank": 4395
+      },
+      {
+        "segment": "Torment",
+        "score": 39359921.0,
+        "rank": 4396
+      },
+      {
+        "segment": "Torment",
+        "score": 39359842.0,
+        "rank": 4397
+      },
+      {
+        "segment": "Torment",
+        "score": 39359842.0,
+        "rank": 4398
+      },
+      {
+        "segment": "Torment",
+        "score": 39359842.0,
+        "rank": 4399
+      },
+      {
+        "segment": "Torment",
+        "score": 39359842.0,
+        "rank": 4400
+      },
+      {
+        "segment": "Torment",
+        "score": 39355440.0,
+        "rank": 4800
       },
       {
         "segment": "Torment",
@@ -805,8 +3250,633 @@
       },
       {
         "segment": "Torment",
+        "score": 39348401.0,
+        "rank": 5191
+      },
+      {
+        "segment": "Torment",
+        "score": 39348401.0,
+        "rank": 5192
+      },
+      {
+        "segment": "Torment",
+        "score": 39348401.0,
+        "rank": 5193
+      },
+      {
+        "segment": "Torment",
+        "score": 39348401.0,
+        "rank": 5194
+      },
+      {
+        "segment": "Torment",
+        "score": 39348322.0,
+        "rank": 5195
+      },
+      {
+        "segment": "Torment",
+        "score": 39348322.0,
+        "rank": 5196
+      },
+      {
+        "segment": "Torment",
+        "score": 39348320.0,
+        "rank": 5197
+      },
+      {
+        "segment": "Torment",
+        "score": 39348320.0,
+        "rank": 5198
+      },
+      {
+        "segment": "Torment",
+        "score": 39348320.0,
+        "rank": 5199
+      },
+      {
+        "segment": "Torment",
+        "score": 39348320.0,
+        "rank": 5200
+      },
+      {
+        "segment": "Torment",
+        "score": 39347360.0,
+        "rank": 5591
+      },
+      {
+        "segment": "Torment",
+        "score": 39347360.0,
+        "rank": 5592
+      },
+      {
+        "segment": "Torment",
+        "score": 39347360.0,
+        "rank": 5593
+      },
+      {
+        "segment": "Torment",
+        "score": 39347360.0,
+        "rank": 5594
+      },
+      {
+        "segment": "Torment",
+        "score": 39347360.0,
+        "rank": 5595
+      },
+      {
+        "segment": "Torment",
+        "score": 39347360.0,
+        "rank": 5596
+      },
+      {
+        "segment": "Torment",
+        "score": 39347360.0,
+        "rank": 5597
+      },
+      {
+        "segment": "Torment",
+        "score": 39347360.0,
+        "rank": 5598
+      },
+      {
+        "segment": "Torment",
+        "score": 39347360.0,
+        "rank": 5599
+      },
+      {
+        "segment": "Torment",
+        "score": 39347360.0,
+        "rank": 5600
+      },
+      {
+        "segment": "Torment",
+        "score": 39346961.0,
+        "rank": 6000
+      },
+      {
+        "segment": "Torment",
+        "score": 39346640.0,
+        "rank": 6391
+      },
+      {
+        "segment": "Torment",
+        "score": 39346640.0,
+        "rank": 6392
+      },
+      {
+        "segment": "Torment",
+        "score": 39346640.0,
+        "rank": 6393
+      },
+      {
+        "segment": "Torment",
+        "score": 39346640.0,
+        "rank": 6394
+      },
+      {
+        "segment": "Torment",
+        "score": 39346640.0,
+        "rank": 6395
+      },
+      {
+        "segment": "Torment",
+        "score": 39346640.0,
+        "rank": 6396
+      },
+      {
+        "segment": "Torment",
+        "score": 39346640.0,
+        "rank": 6397
+      },
+      {
+        "segment": "Torment",
+        "score": 39346640.0,
+        "rank": 6398
+      },
+      {
+        "segment": "Torment",
+        "score": 39346640.0,
+        "rank": 6399
+      },
+      {
+        "segment": "Torment",
+        "score": 39346640.0,
+        "rank": 6400
+      },
+      {
+        "segment": "Torment",
+        "score": 39346160.0,
+        "rank": 6791
+      },
+      {
+        "segment": "Torment",
+        "score": 39346160.0,
+        "rank": 6792
+      },
+      {
+        "segment": "Torment",
+        "score": 39346160.0,
+        "rank": 6793
+      },
+      {
+        "segment": "Torment",
+        "score": 39346160.0,
+        "rank": 6794
+      },
+      {
+        "segment": "Torment",
+        "score": 39346160.0,
+        "rank": 6795
+      },
+      {
+        "segment": "Torment",
+        "score": 39346160.0,
+        "rank": 6796
+      },
+      {
+        "segment": "Torment",
+        "score": 39346160.0,
+        "rank": 6797
+      },
+      {
+        "segment": "Torment",
+        "score": 39346160.0,
+        "rank": 6798
+      },
+      {
+        "segment": "Torment",
+        "score": 39346160.0,
+        "rank": 6799
+      },
+      {
+        "segment": "Torment",
+        "score": 39346160.0,
+        "rank": 6800
+      },
+      {
+        "segment": "Torment",
+        "score": 39345680.0,
+        "rank": 7200
+      },
+      {
+        "segment": "Torment",
+        "score": 39344960.0,
+        "rank": 7591
+      },
+      {
+        "segment": "Torment",
+        "score": 39344960.0,
+        "rank": 7592
+      },
+      {
+        "segment": "Torment",
+        "score": 39344960.0,
+        "rank": 7593
+      },
+      {
+        "segment": "Torment",
+        "score": 39344960.0,
+        "rank": 7594
+      },
+      {
+        "segment": "Torment",
+        "score": 39344960.0,
+        "rank": 7595
+      },
+      {
+        "segment": "Torment",
+        "score": 39344880.0,
+        "rank": 7596
+      },
+      {
+        "segment": "Torment",
+        "score": 39344880.0,
+        "rank": 7597
+      },
+      {
+        "segment": "Torment",
+        "score": 39344880.0,
+        "rank": 7598
+      },
+      {
+        "segment": "Torment",
+        "score": 39344880.0,
+        "rank": 7599
+      },
+      {
+        "segment": "Torment",
+        "score": 39344880.0,
+        "rank": 7600
+      },
+      {
+        "segment": "Torment",
+        "score": 39344321.0,
+        "rank": 7991
+      },
+      {
+        "segment": "Torment",
+        "score": 39344321.0,
+        "rank": 7992
+      },
+      {
+        "segment": "Torment",
+        "score": 39344321.0,
+        "rank": 7993
+      },
+      {
+        "segment": "Torment",
+        "score": 39344321.0,
+        "rank": 7994
+      },
+      {
+        "segment": "Torment",
+        "score": 39344321.0,
+        "rank": 7995
+      },
+      {
+        "segment": "Torment",
+        "score": 39344321.0,
+        "rank": 7996
+      },
+      {
+        "segment": "Torment",
+        "score": 39344321.0,
+        "rank": 7997
+      },
+      {
+        "segment": "Torment",
+        "score": 39344321.0,
+        "rank": 7998
+      },
+      {
+        "segment": "Torment",
+        "score": 39344321.0,
+        "rank": 7999
+      },
+      {
+        "segment": "Torment",
+        "score": 39344321.0,
+        "rank": 8000
+      },
+      {
+        "segment": "Torment",
+        "score": 39343841.0,
+        "rank": 8400
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 8791
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 8792
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 8793
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 8794
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 8795
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 8796
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 8797
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 8798
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 8799
+      },
+      {
+        "segment": "Torment",
+        "score": 39343361.0,
+        "rank": 8800
+      },
+      {
+        "segment": "Torment",
+        "score": 39342800.0,
+        "rank": 9191
+      },
+      {
+        "segment": "Torment",
+        "score": 39342800.0,
+        "rank": 9192
+      },
+      {
+        "segment": "Torment",
+        "score": 39342800.0,
+        "rank": 9193
+      },
+      {
+        "segment": "Torment",
+        "score": 39342800.0,
+        "rank": 9194
+      },
+      {
+        "segment": "Torment",
+        "score": 39342800.0,
+        "rank": 9195
+      },
+      {
+        "segment": "Torment",
+        "score": 39342800.0,
+        "rank": 9196
+      },
+      {
+        "segment": "Torment",
+        "score": 39342800.0,
+        "rank": 9197
+      },
+      {
+        "segment": "Torment",
+        "score": 39342800.0,
+        "rank": 9198
+      },
+      {
+        "segment": "Torment",
+        "score": 39342800.0,
+        "rank": 9199
+      },
+      {
+        "segment": "Torment",
+        "score": 39342800.0,
+        "rank": 9200
+      },
+      {
+        "segment": "Torment",
+        "score": 39342000.0,
+        "rank": 9600
+      },
+      {
+        "segment": "Torment",
+        "score": 39341201.0,
+        "rank": 9991
+      },
+      {
+        "segment": "Torment",
+        "score": 39341201.0,
+        "rank": 9992
+      },
+      {
+        "segment": "Torment",
+        "score": 39341201.0,
+        "rank": 9993
+      },
+      {
+        "segment": "Torment",
+        "score": 39341201.0,
+        "rank": 9994
+      },
+      {
+        "segment": "Torment",
+        "score": 39341201.0,
+        "rank": 9995
+      },
+      {
+        "segment": "Torment",
+        "score": 39341201.0,
+        "rank": 9996
+      },
+      {
+        "segment": "Torment",
+        "score": 39341201.0,
+        "rank": 9997
+      },
+      {
+        "segment": "Torment",
+        "score": 39341201.0,
+        "rank": 9998
+      },
+      {
+        "segment": "Torment",
+        "score": 39341201.0,
+        "rank": 9999
+      },
+      {
+        "segment": "Torment",
+        "score": 39341201.0,
+        "rank": 10000
+      },
+      {
+        "segment": "Torment",
+        "score": 39340320.0,
+        "rank": 10391
+      },
+      {
+        "segment": "Torment",
+        "score": 39340320.0,
+        "rank": 10392
+      },
+      {
+        "segment": "Torment",
+        "score": 39340320.0,
+        "rank": 10393
+      },
+      {
+        "segment": "Torment",
+        "score": 39340320.0,
+        "rank": 10394
+      },
+      {
+        "segment": "Torment",
+        "score": 39340320.0,
+        "rank": 10395
+      },
+      {
+        "segment": "Torment",
+        "score": 39340320.0,
+        "rank": 10396
+      },
+      {
+        "segment": "Torment",
+        "score": 39340320.0,
+        "rank": 10397
+      },
+      {
+        "segment": "Torment",
+        "score": 39340320.0,
+        "rank": 10398
+      },
+      {
+        "segment": "Torment",
+        "score": 39340320.0,
+        "rank": 10399
+      },
+      {
+        "segment": "Torment",
+        "score": 39340320.0,
+        "rank": 10400
+      },
+      {
+        "segment": "Torment",
+        "score": 39339120.0,
+        "rank": 10800
+      },
+      {
+        "segment": "Torment",
+        "score": 39335360.0,
+        "rank": 11191
+      },
+      {
+        "segment": "Torment",
+        "score": 39335360.0,
+        "rank": 11192
+      },
+      {
+        "segment": "Torment",
+        "score": 39335360.0,
+        "rank": 11193
+      },
+      {
+        "segment": "Torment",
+        "score": 39335280.0,
+        "rank": 11194
+      },
+      {
+        "segment": "Torment",
+        "score": 39335280.0,
+        "rank": 11195
+      },
+      {
+        "segment": "Torment",
+        "score": 39335280.0,
+        "rank": 11196
+      },
+      {
+        "segment": "Torment",
+        "score": 39335280.0,
+        "rank": 11197
+      },
+      {
+        "segment": "Torment",
+        "score": 39335280.0,
+        "rank": 11198
+      },
+      {
+        "segment": "Torment",
+        "score": 39335280.0,
+        "rank": 11199
+      },
+      {
+        "segment": "Torment",
+        "score": 39335280.0,
+        "rank": 11200
+      },
+      {
+        "segment": "Torment",
         "score": 39329681.0,
         "rank": 11476
+      },
+      {
+        "segment": "Torment",
+        "score": 39327680.0,
+        "rank": 11591
+      },
+      {
+        "segment": "Torment",
+        "score": 39327680.0,
+        "rank": 11592
+      },
+      {
+        "segment": "Torment",
+        "score": 39327600.0,
+        "rank": 11593
+      },
+      {
+        "segment": "Torment",
+        "score": 39327600.0,
+        "rank": 11594
+      },
+      {
+        "segment": "Torment",
+        "score": 39327600.0,
+        "rank": 11595
+      },
+      {
+        "segment": "Torment",
+        "score": 39327600.0,
+        "rank": 11596
+      },
+      {
+        "segment": "Torment",
+        "score": 39327521.0,
+        "rank": 11597
+      },
+      {
+        "segment": "Torment",
+        "score": 39327521.0,
+        "rank": 11598
+      },
+      {
+        "segment": "Torment",
+        "score": 39327521.0,
+        "rank": 11599
+      },
+      {
+        "segment": "Torment",
+        "score": 39327521.0,
+        "rank": 11600
       },
       {
         "segment": "Torment",
@@ -815,8 +3885,63 @@
       },
       {
         "segment": "Torment",
+        "score": 39316640.0,
+        "rank": 12001
+      },
+      {
+        "segment": "Torment",
         "score": 39305602.0,
         "rank": 12345
+      },
+      {
+        "segment": "Torment",
+        "score": 39297920.0,
+        "rank": 12991
+      },
+      {
+        "segment": "Torment",
+        "score": 39297920.0,
+        "rank": 12992
+      },
+      {
+        "segment": "Torment",
+        "score": 39297920.0,
+        "rank": 12993
+      },
+      {
+        "segment": "Torment",
+        "score": 39297920.0,
+        "rank": 12994
+      },
+      {
+        "segment": "Torment",
+        "score": 39297840.0,
+        "rank": 12995
+      },
+      {
+        "segment": "Torment",
+        "score": 39297840.0,
+        "rank": 12996
+      },
+      {
+        "segment": "Torment",
+        "score": 39297840.0,
+        "rank": 12997
+      },
+      {
+        "segment": "Torment",
+        "score": 39297840.0,
+        "rank": 12998
+      },
+      {
+        "segment": "Torment",
+        "score": 39297840.0,
+        "rank": 12999
+      },
+      {
+        "segment": "Torment",
+        "score": 39297840.0,
+        "rank": 13000
       },
       {
         "segment": "Torment",
@@ -825,8 +3950,108 @@
       },
       {
         "segment": "Torment",
+        "score": 39240560.0,
+        "rank": 13991
+      },
+      {
+        "segment": "Torment",
+        "score": 39240560.0,
+        "rank": 13992
+      },
+      {
+        "segment": "Torment",
+        "score": 39240480.0,
+        "rank": 13993
+      },
+      {
+        "segment": "Torment",
+        "score": 39240480.0,
+        "rank": 13994
+      },
+      {
+        "segment": "Torment",
+        "score": 39240320.0,
+        "rank": 13995
+      },
+      {
+        "segment": "Torment",
+        "score": 39240161.0,
+        "rank": 13996
+      },
+      {
+        "segment": "Torment",
+        "score": 39240080.0,
+        "rank": 13997
+      },
+      {
+        "segment": "Torment",
+        "score": 39240080.0,
+        "rank": 13998
+      },
+      {
+        "segment": "Torment",
+        "score": 39240000.0,
+        "rank": 13999
+      },
+      {
+        "segment": "Torment",
+        "score": 39240000.0,
+        "rank": 14000
+      },
+      {
+        "segment": "Torment",
         "score": 39209681.0,
         "rank": 14341
+      },
+      {
+        "segment": "Torment",
+        "score": 39131921.0,
+        "rank": 14991
+      },
+      {
+        "segment": "Torment",
+        "score": 39131681.0,
+        "rank": 14992
+      },
+      {
+        "segment": "Torment",
+        "score": 39131681.0,
+        "rank": 14993
+      },
+      {
+        "segment": "Torment",
+        "score": 39131441.0,
+        "rank": 14994
+      },
+      {
+        "segment": "Torment",
+        "score": 39131441.0,
+        "rank": 14995
+      },
+      {
+        "segment": "Torment",
+        "score": 39131040.0,
+        "rank": 14996
+      },
+      {
+        "segment": "Torment",
+        "score": 39130882.0,
+        "rank": 14997
+      },
+      {
+        "segment": "Torment",
+        "score": 39130640.0,
+        "rank": 14998
+      },
+      {
+        "segment": "Torment",
+        "score": 39130640.0,
+        "rank": 14999
+      },
+      {
+        "segment": "Torment",
+        "score": 39130560.0,
+        "rank": 15000
       },
       {
         "segment": "Torment",
@@ -840,6 +4065,11 @@
       },
       {
         "segment": "Torment",
+        "score": 38598641.0,
+        "rank": 16300
+      },
+      {
+        "segment": "Torment",
         "score": 38441919.0,
         "rank": 16615
       },
@@ -850,8 +4080,58 @@
       },
       {
         "segment": "Insane",
+        "score": 26081217.0,
+        "rank": 16899
+      },
+      {
+        "segment": "Insane",
+        "score": 26022592.0,
+        "rank": 20600
+      },
+      {
+        "segment": "Insane",
+        "score": 26002497.0,
+        "rank": 24900
+      },
+      {
+        "segment": "Insane",
+        "score": 25978752.0,
+        "rank": 29200
+      },
+      {
+        "segment": "Insane",
+        "score": 25943232.0,
+        "rank": 33500
+      },
+      {
+        "segment": "Insane",
+        "score": 25835136.0,
+        "rank": 37800
+      },
+      {
+        "segment": "Insane",
         "score": 21057996.0,
         "rank": 40946
+      },
+      {
+        "segment": "Extreme",
+        "score": 14527520.0,
+        "rank": 40947
+      },
+      {
+        "segment": "Extreme",
+        "score": 14476784.0,
+        "rank": 42100
+      },
+      {
+        "segment": "Extreme",
+        "score": 14430752.0,
+        "rank": 46400
+      },
+      {
+        "segment": "Extreme",
+        "score": 14381840.0,
+        "rank": 50700
       },
       {
         "segment": "Extreme",
@@ -860,8 +4140,33 @@
       },
       {
         "segment": "Extreme",
+        "score": 14247824.0,
+        "rank": 55001
+      },
+      {
+        "segment": "Extreme",
         "score": 11302836.0,
         "rank": 58796
+      },
+      {
+        "segment": "Hardcore",
+        "score": 7271008.0,
+        "rank": 58797
+      },
+      {
+        "segment": "Hardcore",
+        "score": 7241408.0,
+        "rank": 59500
+      },
+      {
+        "segment": "Hardcore",
+        "score": 7202752.0,
+        "rank": 64000
+      },
+      {
+        "segment": "Hardcore",
+        "score": 7144192.0,
+        "rank": 68500
       },
       {
         "segment": "Hardcore",
@@ -870,13 +4175,33 @@
       },
       {
         "segment": "VeryHard",
+        "score": 3632992.0,
+        "rank": 70322
+      },
+      {
+        "segment": "VeryHard",
         "score": 3205856.0,
         "rank": 72233
       },
       {
         "segment": "Hard",
+        "score": 1817752.0,
+        "rank": 72234
+      },
+      {
+        "segment": "Hard",
+        "score": 1801984.0,
+        "rank": 73000
+      },
+      {
+        "segment": "Hard",
         "score": 1686504.0,
         "rank": 73908
+      },
+      {
+        "segment": "Normal",
+        "score": 909216.0,
+        "rank": 73909
       },
       {
         "segment": "Normal",

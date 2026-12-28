@@ -130,10 +130,14 @@ function evalScoreCurve(curve, score) {
     return { logRank: Math.log(Math.max(1, curve.worst_rank)), slope: 0 };
   }
   if (score >= curve.max_score) {
-    const logR =
-      Math.log(Math.max(1, curve.best_rank)) +
-      curve.right_slope * (score - curve.max_score);
-    if (logR <= 0) return { logRank: 0, slope: 0 };
+    const minAllowed = Math.max(1, curve.min_allowed_rank ?? 1);
+    const effBest = Math.max(minAllowed, curve.best_rank);
+    if (effBest <= minAllowed) {
+      return { logRank: Math.log(effBest), slope: 0 };
+    }
+    const logMin = Math.log(minAllowed);
+    const logR = Math.log(effBest) + curve.right_slope * (score - curve.max_score);
+    if (logR <= logMin) return { logRank: logMin, slope: 0 };
     return { logRank: logR, slope: curve.right_slope };
   }
   const { value, slope } = evalPchipRaw(curve.x, curve.c, score);
@@ -959,6 +963,17 @@ export class RaidPredictionEngine {
         }
       }
     }
+    // 하위 난이도가 상위 난이도 클리어 인원(절벽) 위로 역전 외삽되지 않도록 상한 등수 잠금
+    for (let i = 0; i < valid.length; i++) {
+      const curve = this.jpCurves[valid[i]];
+      if (i === 0) {
+        curve.min_allowed_rank = 1;
+      } else {
+        const prevCurve = this.jpCurves[valid[i - 1]];
+        const prevWorst = prevCurve?.gap_max_rank ?? prevCurve?.worst_rank ?? 1;
+        curve.min_allowed_rank = Math.max(1, prevWorst + 1);
+      }
+    }
   }
 
   _evalModelALog(score, seg) {
@@ -1136,10 +1151,12 @@ export class RaidPredictionEngine {
       if (vHi >= 0) {
         const curve = this.jpCurves[seg];
         const deltaS = this.computeDeltaScore(seg, 0);
-        const snapTop = Math.min(
-          this.segments[seg].max_score,
-          Math.max(curve.max_score, curve.max_score + Math.max(0, deltaS))
-        );
+        let snapRaw = Math.max(curve.max_score, curve.max_score + Math.max(0, deltaS));
+        const cdfTopSeg = this.activeLiveCdf?.segments?.[seg];
+        if (cdfTopSeg && Array.isArray(cdfTopSeg.scores) && cdfTopSeg.scores.length >= 1) {
+          snapRaw = Math.max(snapRaw, cdfTopSeg.scores[cdfTopSeg.scores.length - 1]);
+        }
+        const snapTop = Math.min(this.segments[seg].max_score, snapRaw);
         return { segment: seg, score: Math.max(lowS, Math.min(highS, snapTop)) };
       }
       if (vLo <= 0) {

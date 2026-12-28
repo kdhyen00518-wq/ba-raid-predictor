@@ -313,6 +313,50 @@ def reconstruct_season_curve(
                 seg = infer_ta_segment_from_score(s) if use_score_seg else infer_segment_by_bounds(r, bounds_sorted)
                 exact_anchors[r] = (s, seg)
 
+    # 3-b) fine_curve.json 상시 병합 (score_distribute에 없는 Insane/Extreme 최상단·중간점 복원)
+    # trophy_cuts와 10,000pt 이상 괴리 있는 구시즌(예: S077)은 자동 제외
+    fc = load_json(season_dir / "fine_curve.json")
+    fc_merged_cnt = 0
+    if isinstance(fc, dict) and isinstance(fc.get("points"), list):
+        raw_fc = [
+            x for x in fc["points"]
+            if x.get("rank") and x.get("score") and int(x["rank"]) > 0 and int(x["score"]) > 0
+        ]
+        fc_check_map = {int(x["rank"]): int(x["score"]) for x in raw_fc}
+        trophy_ok = all(
+            abs(fc_check_map[tr] - ts) <= 10000
+            for tr, ts in trophy_map.items()
+            if tr in fc_check_map
+        )
+        if trophy_ok and raw_fc:
+            def _fc_seg(row: Dict[str, Any], r: int, s: int) -> str:
+                hd = str(row.get("hard") or "").strip().upper()
+                if hd and hd in HARD_TO_SEGMENT:
+                    return HARD_TO_SEGMENT[hd]
+                return infer_ta_segment_from_score(s) if use_score_seg else infer_segment_by_bounds(r, bounds_sorted)
+
+            # type1(정밀 앵커) 우선, 이후 type2(경계·정시 컷) 순으로 단조성 검증하며 exact_anchors에 병합
+            t1_rows = sorted(
+                [x for x in raw_fc if str(x.get("source", "")).startswith("type1")],
+                key=lambda x: int(x["rank"]),
+            )
+            t2_rows = sorted(
+                [x for x in raw_fc if not str(x.get("source", "")).startswith("type1")],
+                key=lambda x: int(x["rank"]),
+            )
+            for row in t1_rows + t2_rows:
+                r, s = int(row["rank"]), int(row["score"])
+                if r in exact_anchors:
+                    continue
+                lo_ranks = [ar for ar in exact_anchors if ar < r]
+                hi_ranks = [ar for ar in exact_anchors if ar > r]
+                if lo_ranks and s > exact_anchors[max(lo_ranks)][0]:
+                    continue
+                if hi_ranks and s < exact_anchors[min(hi_ranks)][0]:
+                    continue
+                exact_anchors[r] = (s, _fc_seg(row, r, s))
+                fc_merged_cnt += 1
+
     # 4) score_distribute 최신 시점 누적합 곡선 + 버킷 정렬(upper vs lower) 자동 오차 검증
     hist_pts: List[Tuple[int, int, str]] = []
     hist_err_info = None
@@ -345,39 +389,6 @@ def reconstruct_season_curve(
 
         hist_pts = thin_histogram_points(chosen)
 
-    # 4-b) score_distribute.json이 없는 시즌(예: S093)은 fine_curve.json을 폴백으로 사용
-    if not hist_pts:
-        fc = load_json(season_dir / "fine_curve.json")
-        if isinstance(fc, dict) and isinstance(fc.get("points"), list):
-            fc_by_rank: Dict[int, Tuple[int, str]] = {}
-            t1 = sorted(
-                [x for x in fc["points"] if str(x.get("source", "")).startswith("type1") and x.get("rank") and x.get("score")],
-                key=lambda x: int(x["rank"]),
-            )
-            def _fc_seg(row: Dict[str, Any], r: int, s: int) -> str:
-                hd = str(row.get("hard") or "").strip().upper()
-                if hd and hd in HARD_TO_SEGMENT:
-                    return HARD_TO_SEGMENT[hd]
-                return infer_ta_segment_from_score(s) if use_score_seg else infer_segment_by_bounds(r, bounds_sorted)
-
-            for row in t1:
-                r, s = int(row["rank"]), int(row["score"])
-                fc_by_rank[r] = (s, _fc_seg(row, r, s))
-            for row in fc["points"]:
-                if not row.get("rank") or not row.get("score"):
-                    continue
-                if str(row.get("source", "")).startswith("type1"):
-                    continue
-                r, s = int(row["rank"]), int(row["score"])
-                if r in fc_by_rank:
-                    continue
-                lo = [a for a in t1 if int(a["rank"]) < r]
-                hi = [a for a in t1 if int(a["rank"]) > r]
-                if (lo and s > int(lo[-1]["score"])) or (hi and s < int(hi[0]["score"])):
-                    continue
-                fc_by_rank[r] = (s, _fc_seg(row, r, s))
-            hist_pts = [(r, sc, sg) for r, (sc, sg) in sorted(fc_by_rank.items())]
-            hist_err_info = {"edge": "fine_curve_fallback", "mae_pts": 0.0, "n_check": len(hist_pts)}
 
     # 5) 실측 앵커 우선 병합 + 엄격 단조 비증가 필터
     # 먼저 실측 앵커 자체를 등수 오름차순으로 정렬해 단조성 확보
