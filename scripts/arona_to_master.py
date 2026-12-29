@@ -787,6 +787,7 @@ def extract_ga_kr_snapshots(
     end_dt_kst: datetime,
     combos: Dict[str, Tuple[float, float, int, int]],
     final_kr_curve: Optional[List[Dict[str, Any]]] = None,
+    include_latest: bool = False,
 ) -> List[Dict[str, Any]]:
     cutoffs = load_json(season_dir / "rank_cutoffs.json")
     if not isinstance(cutoffs, dict):
@@ -803,11 +804,22 @@ def extract_ga_kr_snapshots(
     if not valid_indices:
         return []
 
+    picked_indices: List[int] = []
     for target_h in SNAPSHOT_HOURS_TARGETS:
         target_ms = (end_dt_kst - timedelta(hours=target_h)).timestamp() * 1000.0
         best_i = min(valid_indices, key=lambda i: abs(cut_times[i] - target_ms))
         if abs(cut_times[best_i] - target_ms) / 3_600_000.0 > 1.5:
             continue
+        if best_i not in picked_indices:
+            picked_indices.append(best_i)
+
+    if include_latest and valid_indices:
+        latest_i = max(valid_indices, key=lambda i: cut_times[i])
+        if all(abs(cut_times[latest_i] - cut_times[pi]) / 3_600_000.0 > 0.25 for pi in picked_indices):
+            picked_indices.append(latest_i)
+
+    picked_indices.sort(key=lambda i: cut_times[i])
+    for best_i in picked_indices:
         dt_c = datetime.fromtimestamp(cut_times[best_i] / 1000.0, KST)
         h_left = round(max(0.1, (end_dt_kst - dt_c).total_seconds() / 3600.0), 2)
         cap_at = dt_c.strftime("%Y-%m-%dT%H:%M:%S+09:00")
@@ -943,7 +955,16 @@ def build_ga_master_rows(
             ga_ranking_rows.append({"raid_key": rk, "server": "JP", **row})
 
         if kr_end_dt and has_kr:
-            ga_snapshot_rows.extend(extract_ga_kr_snapshots(kr_dir, rk, kr_end_dt, combos, kr_curve))
+            ga_snapshot_rows.extend(
+                extract_ga_kr_snapshots(
+                    kr_dir,
+                    rk,
+                    kr_end_dt,
+                    combos,
+                    kr_curve if kr_status == "finished" else None,
+                    include_latest=(kr_status == "live"),
+                )
+            )
 
         kr_12k = kr_trophy.get(12000)
         jp_20k = jp_trophy.get(20000)

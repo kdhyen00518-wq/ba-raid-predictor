@@ -134,7 +134,7 @@
       "boss_name": "시로 & 쿠로",
       "armor_signature": "T:경장갑+특수장갑",
       "terrain": "시가",
-      "kr_status": "upcoming",
+      "kr_status": "live",
       "segments": [
         "T2_I1",
         "T1_I2",
