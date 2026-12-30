@@ -617,7 +617,7 @@
             </div>
             <div class="kpi-val" id="cutOptScore">-</div>
             <div class="kpi-foot">
-              <span class="muted-note" style="font-size:11px;">경쟁 완화 시 하한</span>
+              <span class="muted-note mono" id="cutOptJp" style="font-size:11px;" title="이 점수를 일섭에서 기록했을 때의 환산 등수">일섭 환산 -</span>
               <span class="kpi-gap" id="cutOptGap">-</span>
             </div>
           </div>
@@ -628,7 +628,7 @@
             </div>
             <div class="kpi-val" id="cutExpScore">-</div>
             <div class="kpi-foot">
-              <span class="muted-note" style="font-size:11px;">기대 중앙 점수</span>
+              <span class="muted-note mono" id="cutExpJp" style="font-size:11px;" title="이 점수를 일섭에서 기록했을 때의 환산 등수">일섭 환산 -</span>
               <span class="kpi-gap" id="cutExpGap">-</span>
             </div>
           </div>
@@ -639,7 +639,7 @@
             </div>
             <div class="kpi-val" id="cutSafeScore">-</div>
             <div class="kpi-foot">
-              <span class="muted-note" style="font-size:11px;">침수 10% 이하 기준</span>
+              <span class="muted-note mono" id="cutSafeJp" style="font-size:11px;" title="이 점수를 일섭에서 기록했을 때의 환산 등수">일섭 환산 -</span>
               <span class="kpi-gap" id="cutSafeGap">-</span>
             </div>
           </div>
@@ -688,6 +688,7 @@
               <div>
                 <div class="verdict-kicker">예상 최종 등수 · 중앙값</div>
                 <div class="rank-big" id="predMedianRank">-</div>
+                <div class="muted-note mono" id="predJpRank" style="font-size:12px;margin-top:4px;" title="동일 점수를 일섭(JP) 기록표에 대입한 환산 순위">일섭 환산 -</div>
               </div>
               <span id="statusPill" class="status-pill status-lead">-</span>
             </div>
@@ -1186,6 +1187,26 @@
       $("cutSafeScore").textContent = fmtScore(safeS);
       $("cutSafeMeta").textContent = safeSeg;
 
+      const fmtJpEq = (jpEq, prefix = "일섭 ") => {
+        if (!jpEq || jpEq.status === "unavailable" || !jpEq.rank) return `${prefix}-`;
+        if (jpEq.status === "above_top") {
+          return `${prefix}1위 초과 (+${jpEq.diffSec.toFixed(1)}s)`;
+        }
+        if (jpEq.status === "below_bottom") {
+          return `${prefix}${fmtInt(jpEq.rank)}위 이하`;
+        }
+        if (jpEq.source === "plana_stats") {
+          if (jpEq.rankMin && jpEq.rankMax && jpEq.rankMax - jpEq.rankMin >= 5) {
+            return `${prefix}${fmtInt(jpEq.rankMin)}~${fmtInt(jpEq.rankMax)}위`;
+          }
+          return `${prefix}${fmtInt(jpEq.rank)}위`;
+        }
+        return `${prefix}약 ${fmtInt(jpEq.rank)}위`;
+      };
+      $("cutOptJp").textContent = fmtJpEq(state.engine.getJpEquivalentRank(optS, optSeg), "일섭 ");
+      $("cutExpJp").textContent = fmtJpEq(state.engine.getJpEquivalentRank(expS, expSeg), "일섭 ");
+      $("cutSafeJp").textContent = fmtJpEq(state.engine.getJpEquivalentRank(safeS, safeSeg), "일섭 ");
+
       const expSps = state.engine.computeScorePerSecSum(expSeg) || 1440;
       const optGapEl = $("cutOptGap");
       if (optSeg === expSeg) {
@@ -1236,6 +1257,10 @@
 
       $("mySegBadge").textContent = pred.segment;
       $("predMedianRank").textContent = `${fmtInt(pred.medianRank)}위`;
+      $("predJpRank").textContent = fmtJpEq(pred.jpEquivalent, "일섭 환산 · ");
+      $("predJpRank").title = pred.jpEquivalent?.source === "plana_stats"
+        ? `Plana Stats 일섭 실측 조회 (1~${fmtInt(pred.jpEquivalent.maxCoveredRank || 0)}위 전수)`
+        : "일섭 분포 곡선 보간 추정 (실측 구간 외)";
       $("predOptRank").textContent = `${fmtInt(pred.optimisticRank)}위`;
       $("predPesRank").textContent = `${fmtInt(pred.pessimisticRank)}위`;
 

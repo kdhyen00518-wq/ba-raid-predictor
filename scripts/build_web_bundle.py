@@ -1519,6 +1519,19 @@ def build_web_bundles(
             dist_cache=dist_cache,
             plat_rank=plat_rank,
         )
+        plana_lk_path = data_dir / "plana_jp_lookup" / f"{t.raid_key}.json"
+        if plana_lk_path.is_file():
+            _plk = json.loads(plana_lk_path.read_text(encoding="utf-8"))
+            bundle["jp_rank_lookup"] = {
+                "source": _plk.get("source", "plana_stats"),
+                "jp_season": _plk.get("jp_season"),
+                "min_rank": int(_plk["min_rank"]),
+                "max_rank": int(_plk["max_rank"]),
+                "max_score": int(_plk["max_score"]),
+                "min_score": int(_plk["min_score"]),
+                "scores": _plk["scores"],
+                "ranks": _plk["ranks"],
+            }
         rel_path = f"raids/{t.raid_key}.json"
         (out_dir / rel_path).write_text(
             json.dumps(bundle, ensure_ascii=False, separators=(",", ":")),

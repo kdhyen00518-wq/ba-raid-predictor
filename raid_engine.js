@@ -172,6 +172,7 @@ export class RaidPredictionEngine {
     this.d2Growth = bundle.d2_growth_table || null;
     this.jpFineSegs = bundle.jp_fine_segs || null;
     this.jpCurves = {};
+    this.jpRankLookup = bundle.jp_rank_lookup || null;
     for (const [k, v] of Object.entries(bundle.jp_curves || {})) {
       this.jpCurves[k] = v ? { ...v } : v;
     }
@@ -1137,6 +1138,161 @@ export class RaidPredictionEngine {
   }
 
   /**
+   * 동일 점수 기준 일섭(JP) 환산 순위 계산 (Plana Stats 실측 테이블 우선 + 범위 밖 jpCurves 폴백)
+   */
+  getJpEquivalentRank(score, segment = null) {
+    const seg = segment || this.inferSegment(score);
+    const validSegs = this.orderedSegments.filter((s) => this.jpCurves[s]);
+    const lk = this.jpRankLookup;
+
+    // 1) Plana Stats 전수 실측 테이블 우선 조회 (1 ~ lk.max_rank 범위)
+    if (lk && Array.isArray(lk.scores) && Array.isArray(lk.ranks) && lk.scores.length >= 2) {
+      const scores = lk.scores;
+      const ranks = lk.ranks;
+      const m = scores.length;
+      const topSeg = validSegs[0] || seg;
+
+      if (score > lk.max_score && (lk.min_rank ?? 1) <= 1) {
+        const sps = this.computeScorePerSecSum(topSeg) || 1440;
+        const diffPts = score - lk.max_score;
+        return {
+          status: "above_top",
+          rank: 1,
+          rankMin: 1,
+          rankMax: 1,
+          segment: topSeg,
+          diffPts,
+          diffSec: diffPts / sps,
+          source: "plana_stats",
+          maxCoveredRank: lk.max_rank,
+        };
+      }
+
+      if (score >= lk.min_score) {
+        let lo = 0;
+        let hi = m - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (scores[mid] > score) lo = mid + 1;
+          else hi = mid;
+        }
+        if (scores[lo] === score) {
+          const rMin = ranks[lo];
+          let k = lo;
+          while (k + 1 < m && scores[k + 1] === score) k++;
+          const rMax = ranks[k];
+          return {
+            status: rMax > rMin ? "tie" : "exact",
+            rank: Math.round((rMin + rMax) / 2),
+            rankMin: rMin,
+            rankMax: rMax,
+            segment: seg,
+            diffSec: 0,
+            source: "plana_stats",
+            maxCoveredRank: lk.max_rank,
+          };
+        }
+        if (lo === 0) {
+          return {
+            status: "exact",
+            rank: ranks[0],
+            rankMin: ranks[0],
+            rankMax: ranks[0],
+            segment: seg,
+            diffSec: 0,
+            source: "plana_stats",
+            maxCoveredRank: lk.max_rank,
+          };
+        }
+        const sHi = scores[lo - 1];
+        const rHi = ranks[lo - 1];
+        const sLo = scores[lo];
+        const rLo = ranks[lo];
+        const t = sHi > sLo ? (sHi - score) / (sHi - sLo) : 0;
+        const rEst = Math.max(1, Math.round(rHi + t * (rLo - rHi)));
+        return {
+          status: "exact",
+          rank: rEst,
+          rankMin: rEst,
+          rankMax: rEst,
+          segment: seg,
+          diffSec: 0,
+          source: "plana_stats",
+          maxCoveredRank: lk.max_rank,
+        };
+      }
+    }
+
+    // 2) 실측 범위 밖(하위권) 또는 Plana 테이블 미보유 시즌: 기존 jpCurves 폴백
+    if (validSegs.length === 0) {
+      return { status: "unavailable", rank: null, segment: seg, diffSec: 0, source: "none" };
+    }
+    const minFloorRank = lk && Number.isFinite(lk.max_rank) ? lk.max_rank + 1 : 1;
+    const topSeg = validSegs[0];
+    const botSeg = validSegs[validSegs.length - 1];
+    const topCurve = this.jpCurves[topSeg];
+    const botCurve = this.jpCurves[botSeg];
+
+    if (score > topCurve.max_score && (topCurve.best_rank ?? 999) <= 1) {
+      const sps = this.computeScorePerSecSum(topSeg) || 1440;
+      const diffPts = score - topCurve.max_score;
+      return {
+        status: "above_top",
+        rank: 1,
+        segment: topSeg,
+        diffPts,
+        diffSec: diffPts / sps,
+        source: "jp_curve",
+      };
+    }
+
+    const curve = this.jpCurves[seg];
+    if (!curve) {
+      const idx = this.orderedSegments.indexOf(seg);
+      let upper = null;
+      let lower = null;
+      for (const s of validSegs) {
+        const si = this.orderedSegments.indexOf(s);
+        if (si < idx) upper = s;
+        else if (si > idx && lower === null) lower = s;
+      }
+      if (upper) {
+        return {
+          status: "below_bottom",
+          rank: Math.max(minFloorRank, Math.round(this.jpCurves[upper].worst_rank)),
+          segment: upper,
+          diffSec: 0,
+          source: "jp_curve",
+        };
+      }
+      if (lower) {
+        return {
+          status: "above_seg",
+          rank: Math.max(minFloorRank, Math.round(this.jpCurves[lower].best_rank)),
+          segment: lower,
+          diffSec: 0,
+          source: "jp_curve",
+        };
+      }
+      return { status: "unavailable", rank: null, segment: seg, diffSec: 0, source: "none" };
+    }
+
+    if (seg === botSeg && score < botCurve.min_score && !(botCurve.gap_max_rank && botCurve.left_slope < -1e-12)) {
+      return {
+        status: "below_bottom",
+        rank: Math.max(minFloorRank, Math.round(botCurve.worst_rank)),
+        segment: botSeg,
+        diffSec: 0,
+        source: "jp_curve",
+      };
+    }
+
+    const { logRank } = evalScoreCurve(curve, score);
+    const rank = Math.max(minFloorRank, Math.round(Math.exp(logRank)));
+    return { status: "exact", rank, segment: seg, diffSec: 0, source: "jp_curve" };
+  }
+
+  /**
    * 단일 점수 예측: 기준/낙관(10%)/보수(90%) 등수 + 조건부 침수 확률 + 상태 판정
    */
   predictRankDistribution(score, options = {}) {
@@ -1183,6 +1339,7 @@ export class RaidPredictionEngine {
       pessimisticRank,
       drownProb,
       status,
+      jpEquivalent: this.getJpEquivalentRank(score, seg),
     };
   }
 
