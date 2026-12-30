@@ -294,6 +294,24 @@ def select_season_ui(page, season_id: int) -> Tuple[bool, bool]:
     return False, False
 
 
+def bounce_other_season_ui(page, exclude_season_id: int) -> bool:
+    close_modals(page)
+    sel = page.locator(".el-select.raid-select--season").first
+    pat = re.compile(rf"(?:시즌|Season|S)\s*0*{exclude_season_id}(?!\d)", re.I)
+    sel.click(timeout=6000)
+    page.wait_for_timeout(550)
+    opts = page.locator(".el-select-dropdown:visible .el-select-dropdown__item")
+    for i in range(opts.count()):
+        t = opts.nth(i).inner_text().strip()
+        if t and not pat.search(t):
+            opts.nth(i).scroll_into_view_if_needed()
+            opts.nth(i).click(timeout=6000)
+            page.wait_for_timeout(1600)
+            return True
+    page.keyboard.press("Escape")
+    return False
+
+
 def find_button(page, label: str):
     btn = page.locator("button").filter(has_text=re.compile(rf"^\s*{re.escape(label)}\s*$"))
     if btn.count() > 0:
@@ -610,6 +628,22 @@ def main() -> None:
             if not ok_sel:
                 print(f"  [스킵] srv_{srv} 드롭다운에 S{sid:03d} 없음", flush=True)
                 continue
+
+            if was_same and (args.force or not basic_ok):
+                state["armed"] = False
+                if bounce_other_season_ui(page, sid):
+                    state["armed"] = True
+                    state["srv"] = srv
+                    state["season"] = sid
+                    clear_list_buffer(page, http_log)
+                    ok_sel, was_same = select_season_ui(page, sid)
+                    t_wait = time.time()
+                    while time.time() - t_wait < 4.5:
+                        if "rank_cutoffs" in basic_captured.get((srv, sid), set()):
+                            break
+                        page.wait_for_timeout(200)
+                else:
+                    state["armed"] = True
 
             # 1) type=2 커트라인 전 페이지 수집 (0쿼터)
             if args.force or not t2_done or not basic_ok:

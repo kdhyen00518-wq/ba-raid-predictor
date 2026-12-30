@@ -143,9 +143,6 @@ def main() -> None:
             [
                 "git", "add",
                 "web_data", "data", "raid_master_input.xlsx",
-                "arona_data/paired_summary.json",
-                "arona_data/GA/srv_7/season_list.json",
-                f"arona_data/GA/srv_7/S{sid:03d}",
             ],
             "[배포 1/3] 변경 파일 스테이징",
         )
