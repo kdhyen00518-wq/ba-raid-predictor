@@ -368,7 +368,7 @@ export class RaidPredictionEngine {
 
   /** 세그먼트의 미래시 수평 시프트 점수 합산 */
   computeDeltaScore(segKey, extraDt = 0) {
-    const tc = this.segments[segKey].tier_counts;
+    const tc = this.segments[segKey]?.tier_counts || {};
     let sum = 0;
     for (const [tier, cnt] of Object.entries(tc)) {
       const baseDt =
@@ -380,7 +380,7 @@ export class RaidPredictionEngine {
 
   /** 세그먼트의 1초당 점수 합산 (총력전: 단일, 대결전: 3속성 합) */
   computeScorePerSecSum(segKey) {
-    const tc = this.segments[segKey].tier_counts;
+    const tc = this.segments[segKey]?.tier_counts || {};
     let sum = 0;
     for (const [tier, cnt] of Object.entries(tc)) {
       sum += cnt * this.tierMeta[tier].score_per_sec;
@@ -1027,12 +1027,76 @@ export class RaidPredictionEngine {
     }
   }
 
+  _evalUnobsSegmentLogJp(score, seg) {
+    const lk = this.jpRankLookup;
+    if (lk && Array.isArray(lk.scores) && lk.scores.length >= 2 && score >= lk.min_score) {
+      const eq = this.getJpEquivalentRank(score, seg);
+      if (eq && eq.rank) {
+        return { logJpR: Math.log(Math.max(1, eq.rank)), jpSlope: 0, extraStd: 0.04 };
+      }
+    }
+
+    const validSegs = this.orderedSegments.filter((s) => this.jpCurves[s]);
+    if (validSegs.length === 0) {
+      return { logJpR: Math.log(100000), jpSlope: 0, extraStd: 0.25 };
+    }
+    const segIdx = this.orderedSegments.indexOf(seg);
+    let upper = null;
+    let lower = null;
+    for (const s of validSegs) {
+      const si = this.orderedSegments.indexOf(s);
+      if (segIdx >= 0) {
+        if (si < segIdx) upper = this.jpCurves[s];
+        else if (si > segIdx && !lower) lower = this.jpCurves[s];
+      } else {
+        const c = this.jpCurves[s];
+        if (c.min_score >= score) upper = c;
+        else if (c.max_score <= score && !lower) lower = c;
+      }
+    }
+
+    if (upper && lower) {
+      const sHi = upper.min_score;
+      const rHi = Math.max(1, upper.worst_rank);
+      const sLo = lower.max_score;
+      const rLo = Math.max(rHi, lower.best_rank);
+      const logHi = Math.log(rHi);
+      const logLo = Math.log(rLo);
+      if (sHi > sLo) {
+        const t = clamp((sHi - score) / (sHi - sLo), 0, 1);
+        const logJpR = logHi + t * (logLo - logHi);
+        const jpSlope = -(logLo - logHi) / (sHi - sLo);
+        return { logJpR, jpSlope, extraStd: 0.14 };
+      }
+      return { logJpR: 0.5 * (logHi + logLo), jpSlope: 0, extraStd: 0.14 };
+    }
+    if (upper) {
+      return { logJpR: Math.log(Math.max(1, upper.worst_rank)), jpSlope: 0, extraStd: 0.18 };
+    }
+    return { logJpR: Math.log(Math.max(1, lower.best_rank)), jpSlope: 0, extraStd: 0.18 };
+  }
+
   _evalModelALog(score, seg) {
-    const deltaS = this.computeDeltaScore(seg, 0);
-    const { logRank: logJpR, slope: jpSlope } = evalScoreCurve(this.jpCurves[seg], score - deltaS);
+    const curve = this.jpCurves[seg];
+    let logJpR;
+    let jpSlope;
+    let unobsExtraStd = 0;
+    if (curve) {
+      const deltaS = this.computeDeltaScore(seg, 0);
+      const ev = evalScoreCurve(curve, score - deltaS);
+      logJpR = ev.logRank;
+      jpSlope = ev.slope;
+    } else {
+      const fb = this._evalUnobsSegmentLogJp(score, seg);
+      logJpR = fb.logJpR;
+      jpSlope = fb.jpSlope;
+      unobsExtraStd = fb.extraStd;
+    }
     const priorLogR = this._mapJpLogToPriorLog(logJpR);
     const base = this._evalFromPriorLog(priorLogR, seg);
-    let sigma = base.sigma;
+    let sigma = unobsExtraStd > 0
+      ? Math.sqrt(base.sigma * base.sigma + unobsExtraStd * unobsExtraStd)
+      : base.sigma;
 
     if (this.activeLiveCdf) {
       const localXs = this.segLocalNodes?.[seg]?.length

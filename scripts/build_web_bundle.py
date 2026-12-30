@@ -1467,6 +1467,130 @@ def compile_single_bundle(
     }
 
 
+
+_PLANA_TIER_ORDER = ["Lunatic", "Torment", "Insane", "Extreme", "Hardcore", "VeryHard", "Hard", "Normal"]
+
+
+def _infer_ga_seg_from_meta(score: float, segments: Dict[str, Any]) -> Optional[str]:
+    best_seg: Optional[str] = None
+    best_key: Optional[Tuple[int, float, int, int]] = None
+    for seg, sm in segments.items():
+        if sm.floor_score <= score <= sm.max_score:
+            tiers = list(sm.tier_counts.keys())
+            idxs = [_PLANA_TIER_ORDER.index(t) for t in tiers if t in _PLANA_TIER_ORDER]
+            sp = (max(idxs) - min(idxs)) if idxs else 9
+            nd = len(idxs) if idxs else 9
+            key = (0 if sp <= 1 else sp, float(sm.max_score - score), sp, nd)
+            if best_key is None or key < best_key:
+                best_key = key
+                best_seg = seg
+    return best_seg
+
+
+def _thin_plana_seg_points(pts: List[Tuple[int, int]]) -> List[Tuple[int, float]]:
+    if not pts:
+        return []
+    runs: List[Tuple[int, int, int]] = []
+    i = 0
+    n = len(pts)
+    while i < n:
+        r0, s = pts[i]
+        j = i
+        while j + 1 < n and pts[j + 1][1] == s:
+            j += 1
+        r1 = pts[j][0]
+        runs.append((s, r0, r1))
+        i = j + 1
+
+    uniq: List[Tuple[int, float]] = []
+    m = len(runs)
+    for idx, (s, r0, r1) in enumerate(runs):
+        if m == 1 or idx == 0:
+            rep = float(r0)
+        elif idx == m - 1:
+            rep = float(r1)
+        else:
+            rep = 0.5 * (r0 + r1)
+        uniq.append((s, rep))
+
+    if len(uniq) <= 45:
+        return uniq
+
+    score_span = max(1.0, float(uniq[0][0] - uniq[-1][0]))
+    kept: List[Tuple[int, float]] = [uniq[0]]
+    last_s, last_r = uniq[0]
+    for idx in range(1, len(uniq) - 1):
+        s, r = uniq[idx]
+        d_logr = abs(np.log(max(1.0, r)) - np.log(max(1.0, last_r)))
+        d_sc = abs(last_s - s) / score_span
+        if d_logr >= 0.032 or d_sc >= 0.015:
+            kept.append((s, r))
+            last_s, last_r = s, r
+    kept.append(uniq[-1])
+    return kept
+
+
+def _enrich_ga_seasons_with_plana(seasons: List[PipelineSeasonData], data_dir: Path) -> None:
+    plana_dir = data_dir / "plana_jp_lookup"
+    if not plana_dir.is_dir():
+        return
+    for s in seasons:
+        if s.mode != "GA":
+            continue
+        pl_path = plana_dir / f"{s.raid_key}.json"
+        if not pl_path.is_file():
+            continue
+        plk = json.loads(pl_path.read_text(encoding="utf-8"))
+        scores = plk.get("scores") or []
+        ranks = plk.get("ranks") or []
+        if len(scores) < 10 or len(scores) != len(ranks):
+            continue
+
+        max_pl_rank = int(plk["max_rank"])
+        min_pl_score = int(plk["min_score"])
+        old_segs = sorted(set(s.jp_df["segment"].astype(str).tolist()))
+
+        by_seg: Dict[str, List[Tuple[int, int]]] = {}
+        for rk, sc in zip(ranks, scores):
+            seg = _infer_ga_seg_from_meta(float(sc), s.segment_meta)
+            if seg is None:
+                continue
+            by_seg.setdefault(seg, []).append((int(rk), int(sc)))
+
+        new_rows: List[Dict[str, Any]] = []
+        for seg, pts in by_seg.items():
+            pts.sort(key=lambda x: x[0])
+            thinned = _thin_plana_seg_points(pts)
+            for sc, rep_r in thinned:
+                new_rows.append({"segment": seg, "score": float(sc), "rank": float(rep_r)})
+
+        if not new_rows:
+            continue
+
+        tail_df = s.jp_df[
+            (s.jp_df["rank"] > max_pl_rank) & (s.jp_df["score"] <= min_pl_score)
+        ].copy()
+
+        pl_df = pd.DataFrame(new_rows)
+        for col in s.jp_df.columns:
+            if col not in pl_df.columns:
+                pl_df[col] = "plana_stats" if col == "source" else None
+        pl_df = pl_df[s.jp_df.columns]
+
+        merged = pd.concat([pl_df, tail_df], ignore_index=True)
+        merged = merged.sort_values(["rank", "score"], ascending=[True, False]).reset_index(drop=True)
+        object.__setattr__(s, "jp_df", merged)
+
+        new_segs = sorted(set(merged["segment"].astype(str).tolist()))
+        added_segs = [x for x in new_segs if x not in old_segs]
+        print(
+            f"  [Plana 보강] {s.raid_key}: 1~{max_pl_rank:,}위 반영 (총 {len(merged)}점, 세그먼트={new_segs}"
+            + (f", 신규복원={added_segs}" if added_segs else "")
+            + ")",
+            flush=True,
+        )
+
+
 def build_web_bundles(
     data_dir: Path,
     out_dir: Path,
@@ -1486,6 +1610,7 @@ def build_web_bundles(
         strict=True,
         include_legacy=False,
     )
+    _enrich_ga_seasons_with_plana(seasons, data_dir)
     raw_docs = load_raw_season_docs(seasons_dir)
 
     if target_keys:
