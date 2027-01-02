@@ -1539,5 +1539,31 @@
       }
     ],
     "kr": null
-  }
+  },
+  "kr_progress_snapshots": [
+    {
+      "captured_at": "2026-12-31T03:45:42+09:00",
+      "hours_left": 120.22,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "E2_Hc1",
+          "score": 37945328.0,
+          "live_rank": 12000
+        }
+      ]
+    },
+    {
+      "captured_at": "2026-12-31T23:55:40+09:00",
+      "hours_left": 100.06,
+      "source": "manual",
+      "points": [
+        {
+          "segment": "E3",
+          "score": 45435744.0,
+          "live_rank": 12000
+        }
+      ]
+    }
+  ]
 }

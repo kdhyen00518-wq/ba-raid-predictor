@@ -1,6 +1,6 @@
 {
   "bundle_version": "2.0.0",
-  "generated_at": "2026-12-30T16:59:17+09:00",
+  "generated_at": "2027-01-02T17:41:53+09:00",
   "raids": [
     {
       "raid_key": "GA_037",
@@ -11,7 +11,7 @@
       "terrain": "시가",
       "kr_status": "live",
       "bundle_path": "raids/GA_037.json",
-      "has_live_snapshot": false
+      "has_live_snapshot": true
     },
     {
       "raid_key": "GA_036",
